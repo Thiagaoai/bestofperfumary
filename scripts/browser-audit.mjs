@@ -77,6 +77,15 @@ try{
 
   for(const route of ['/decantes','/dupes','/nichos']){
     goto(route+'?lang=en');
+    if(route==='/dupes') {
+      assert.deepEqual(inspect('[...document.querySelectorAll(".catalog-shelf h2")].map(h=>h.textContent)'),['Yusuf Bhai','Arab fragrances','Brazil']);
+      click('[data-filter="Árabes"]');
+      act(['select'],'--element','#catalog-brand','--value','Afnan');
+      assert.equal(cardCount(),products.filter(p=>p.category==='dupes'&&p.brand==='Afnan').length);
+      click('[data-filter="Yusuf Bhai"]');
+      assert.equal(inspect('document.querySelector("#catalog-brand").value'),'');
+      assert.equal(inspect('document.querySelector(".catalog-shelf h2").textContent'),'Yusuf Bhai');
+    }
     const filters=inspect('[...document.querySelectorAll("[data-filter]")].map(b=>b.dataset.filter)');
     for(const key of filters){
       click(`[data-filter="${key}"]`);
@@ -88,7 +97,12 @@ try{
       act(['select'],'--element','#catalog-sort','--value',sort);
       const names=inspect('[...document.querySelectorAll(".card h3")].map(x=>x.textContent)');
       assert.equal(names.length,products.filter(p=>p.category===route.slice(1)).length);
-      if(sort==='name')assert.equal([...names].sort((a,b)=>a.localeCompare(b,'en-US')).join('|'),names.join('|'));
+      if(sort==='name'){
+        const sections=route==='/dupes'
+          ? inspect('[...document.querySelectorAll(".catalog-shelf")].map(section=>[...section.querySelectorAll(".card h3")].map(h=>h.textContent))')
+          : [names];
+        for(const section of sections) assert.deepEqual([...section].sort((a,b)=>a.localeCompare(b,'en-US')),section);
+      }
     }
   }
   goto('/decantes?lang=en');

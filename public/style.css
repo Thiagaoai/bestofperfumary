@@ -107,6 +107,8 @@ em{color:#e0bd8a;font-weight:500}
 .filters button[aria-pressed="true"],.filters button:hover{color:#1c130c;background:var(--gold);border-color:var(--gold)}
 .sort-control{width:auto;min-width:127px;font-size:12px}
 .catalog-description{padding:16px 0;color:var(--muted);font-size:13px}
+.catalog-shelves{display:grid;gap:clamp(32px,5vw,58px)}
+.catalog-shelf h2{margin-bottom:18px;padding-bottom:11px;border-bottom:1px solid var(--line);font-size:clamp(26px,4vw,38px)}
 .empty{padding:40px;background:#1a1612;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
 .breadcrumb{font-size:13px;color:var(--muted);padding-block:25px 21px}
 .breadcrumb a:hover{text-decoration:underline}

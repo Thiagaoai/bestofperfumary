@@ -12,6 +12,7 @@ const collection = {
   dupes: { title:'Dupes', short:'Inspirações e perfumaria árabe', description:'Explore as interpretações da Yusuf Bhai, os perfumes brasileiros da Thera e a seleção árabe em frasco.' },
   nichos: { title:'Nichos', short:'Frascos sob encomenda', description:'Perfumaria de nicho das nossas casas selecionadas e da votação da Fragrantica. Todos os frascos são sob encomenda.' },
 };
+const dupeSections = ['Yusuf Bhai','Árabes','Brasil'];
 const axes = [
   ['woody','Amadeirado'], ['amber','Ambarado'], ['floral','Floral'], ['spice','Especiado'],
   ['fruit','Frutado'], ['velvet','Aveludado'], ['citrus','Cítrico'], ['sweet','Doce'],
@@ -106,10 +107,21 @@ function home() {
   </section>`;
 }
 
+function matchesCollection(product, group) {
+  return group==='Todos' || product.group===group || product.brand===group;
+}
+
+function brandOptions(entries) {
+  const brands=[...new Set(entries.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,locale()));
+  return `<option value="">${tr('Todas as marcas','All houses')}</option>
+    ${brands.map(brand=>`<option value="${html(brand)}" ${filters.brand===brand?'selected':''}>${html(brand)}</option>`).join('')}`;
+}
+
 function catalog(category) {
   const c=collection[category], entries=products.filter(p=>p.category===category);
-  const groups=['Todos', ...(category==='dupes'?['Yusuf Bhai']:[]), ...new Set(entries.map(p=>p.group))];
-  const brands=[...new Set(entries.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,locale()));
+  const grouped=category==='dupes';
+  const groups=['Todos',...new Set([...(grouped?dupeSections:[]),...entries.map(p=>p.group)])];
+  const brandEntries=grouped ? entries.filter(p=>matchesCollection(p,filters.group)) : entries;
   return `<section class="catalog-banner"><div class="wrap">
     <p class="kicker">Best of Perfumary</p><h1>${t(c.title)}</h1><p>${t(c.description)}</p>
   </div></section>
@@ -117,9 +129,8 @@ function catalog(category) {
     <div class="catalog-tools">
       <label class="search-field"><input class="field" type="search" id="catalog-search" aria-label="${t('Buscar perfume, marca ou nota')}" placeholder="${t('Buscar perfume, marca ou nota')}" value="${html(filters.text)}"></label>
       ${groups.length > 2 ? `<div class="filters" aria-label="${t('Filtrar por coleção')}">${groups.map(group=>`<button type="button" data-filter="${html(group)}" aria-pressed="${filters.group===group}">${html(t(group))}</button>`).join('')}</div>` : ''}
-      ${brands.length ? `<select class="field sort-control" id="catalog-brand" aria-label="${tr('Filtrar por marca','Filter by house')}">
-        <option value="">${tr('Todas as marcas','All houses')}</option>
-        ${brands.map(brand=>`<option value="${html(brand)}" ${filters.brand===brand?'selected':''}>${html(brand)}</option>`).join('')}
+      ${entries.length ? `<select class="field sort-control" id="catalog-brand" aria-label="${tr('Filtrar por marca','Filter by house')}">
+        ${brandOptions(brandEntries)}
       </select>` : ''}
       <select class="field sort-control" id="catalog-sort" aria-label="${t('Ordenar fragrâncias')}">
         <option value="selection">${t('Seleção')}</option>
@@ -128,17 +139,35 @@ function catalog(category) {
       </select>
     </div>
     <p id="catalog-count" class="catalog-description" role="status"></p>
-    <div id="catalog-grid" class="product-grid"></div>
+    <div id="catalog-grid" class="${grouped?'catalog-shelves':'product-grid'}"></div>
   </section>`;
+}
+
+function dupeShelves(results) {
+  const shelves=new Map(dupeSections.map(group=>[group,[]]));
+  for (const product of results) {
+    const group=product.brand==='Yusuf Bhai'?'Yusuf Bhai':product.group;
+    if (!shelves.has(group)) shelves.set(group,[]);
+    shelves.get(group).push(product);
+  }
+  return [...shelves.entries()].filter(([,items])=>items.length).map(([group,items],index)=>`
+    <section class="catalog-shelf" aria-labelledby="dupe-shelf-${index}">
+      <h2 id="dupe-shelf-${index}">${html(t(group))}</h2>
+      <div class="product-grid">${items.map(card).join('')}</div>
+    </section>`).join('');
 }
 
 function fillCatalog() {
   const category=activeCategory(), grid=document.querySelector('#catalog-grid');
   if (!grid || !category) return;
-  const results=products.filter(p=>p.category===category && (filters.group==='Todos'||p.group===filters.group||p.brand===filters.group) && (!filters.brand||p.brand===filters.brand) && searchMatches(p,filters.text));
+  const results=products.filter(p=>p.category===category && matchesCollection(p,filters.group) && (!filters.brand||p.brand===filters.brand) && searchMatches(p,filters.text));
   if (filters.sort!=='selection') results.sort((a,b)=>a[filters.sort].localeCompare(b[filters.sort],locale()) || a.name.localeCompare(b.name,locale()));
   document.querySelector('#catalog-count').textContent = results.length + (results.length===1?tr(' fragrância',' fragrance'):tr(' fragrâncias',' fragrances'));
-  grid.innerHTML=results.length ? results.map(card).join('') : `<p class="empty">${t('Nenhuma fragrância encontrada. Tente outra busca ou escolha outro filtro.')}</p>`;
+  if (!results.length) {
+    grid.innerHTML=`<p class="empty">${t('Nenhuma fragrância encontrada. Tente outra busca ou escolha outro filtro.')}</p>`;
+  } else {
+    grid.innerHTML=category==='dupes' ? dupeShelves(results) : results.map(card).join('');
+  }
   for(const button of document.querySelectorAll('[data-filter]')) button.setAttribute('aria-pressed',String(button.dataset.filter===filters.group));
 }
 function radar(profile,title=t('Roda olfativa')) {
@@ -493,7 +522,15 @@ document.addEventListener('click',event=>{
     drawer.querySelector('[data-cart]').focus();
   }
   else if(button.hasAttribute('data-method')) showMethod();
-  else if(button.dataset.filter) {filters.group=button.dataset.filter;fillCatalog();}
+  else if(button.dataset.filter) {
+    filters.group=button.dataset.filter;
+    if (activeCategory()==='dupes') {
+      const entries=products.filter(p=>p.category==='dupes' && matchesCollection(p,filters.group));
+      if (!entries.some(p=>p.brand===filters.brand)) filters.brand='';
+      document.querySelector('#catalog-brand').innerHTML=brandOptions(entries);
+    }
+    fillCatalog();
+  }
   else if(button.dataset.qty) adjust(button);
   else if(button.dataset.add) {
     const variant=button.hasAttribute('data-detail')?document.querySelector('[name="variant"]:checked')?.value : undefined;
