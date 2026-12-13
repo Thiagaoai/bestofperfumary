@@ -2,6 +2,7 @@
 !package.json
 !package-lock.json
 !server.mjs
+!admin.mjs
 !stripe-checkout.mjs
 !data/
 !data/*.mjs
@@ -10,6 +11,7 @@
 !public/**
 !scripts/
 !scripts/healthcheck.mjs
+!scripts/admin-user.mjs
 !test/
 !test/*.mjs
 **/.env*

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { products, sources } from './data/catalog.mjs';
 import { openStore } from './data/store-db.mjs';
+import { createAdmin } from './admin.mjs';
 import { translate } from './public/i18n.js';
 import { policyTitle } from './public/store-policies.js';
 import { collection, productTitle } from './public/collections.js';
@@ -37,6 +38,8 @@ const mime = {
   '.woff2':'font/woff2', '.mp4':'video/mp4',
 };
 const publicFiles = new Set(['/fonts.css','/style.css','/store.js','/scent-guide.js','/fragrance-impressions.js','/store-policies.js','/i18n.js','/preferences.js','/collections.js','/favicon.ico']);
+for (const file of ['admin.js', 'admin.css', 'money.js']) publicFiles.add('/admin/' + file);
+const admin = createAdmin({ store, secure: deployed, json, readJsonBody });
 const lookup = db?.prepare('SELECT id, payload FROM requests WHERE request_key = ?');
 const insert = db?.prepare('INSERT INTO requests (id, request_key, created_at, payload) VALUES (?, ?, ?, ?) ON CONFLICT(request_key) DO NOTHING');
 const ordersPerMinute = 25;
@@ -221,22 +224,26 @@ async function order(req,res) {
 
 function staticFile(req,res,pathname,lang) {
   const route=pathname==='/'||/^\/(decantes|dupes|nichos|faq|privacidade|termos|checkout\/(retorno|cancelado)|perfume\/[a-z0-9-]+|perfil-olfativo(?:\/[a-z0-9-]+)?)\/?$/.test(pathname);
+  const adminPage=/^\/admin(?:\/produtos\/[a-z0-9-]+)?\/?$/.test(pathname);
   const asset=/^\/assets\/[a-z0-9-]+\.(webp|png|woff2|mp4|vtt)$/.test(pathname);
   if(pathname.startsWith('/checkout/') && !stripe)return json(res,404,{error:'Página não encontrada.'});
-  if(!route&&!asset&&!publicFiles.has(pathname))return json(res,404,{error:'Página não encontrada.'});
+  if(!route&&!adminPage&&!asset&&!publicFiles.has(pathname))return json(res,404,{error:'Página não encontrada.'});
+  const staticPath=route?'index.html':adminPage?'admin/index.html':'.'+pathname;
   let file,info;
   try {
-    file=realpathSync(resolve(publicDir,route?'index.html':'.'+pathname));
+    file=realpathSync(resolve(publicDir,staticPath));
     info=statSync(file);
   } catch {return json(res,404,{error:'Página não encontrada.'});}
   if(!file.startsWith(publicDir+sep)||!info.isFile())return json(res,404,{error:'Página não encontrada.'});
   const extension=extname(file),type=mime[extension];
   if(!type)return json(res,404,{error:'Página não encontrada.'});
   if(type.startsWith('text/') && extension!=='.vtt'){
+    if(adminPage)res.setHeader('X-Robots-Tag','noindex, nofollow');
+    const cache=adminPage?'no-store':'no-cache';
     const head=route?pageHead(pathname,lang):null;
     const cacheKey=head?head.path+'|'+lang:file;
     const cached=textFiles.get(cacheKey),version=`${info.mtimeMs}/${info.size}`;
-    if(cached?.version===version)return replyBuffer(req,res,cached.prepared,'no-cache',head?.status);
+    if(cached?.version===version)return replyBuffer(req,res,cached.prepared,cache,head?.status);
     let body=readFileSync(file);
     if(route && preview)body=body.toString('utf8').replace('<html lang="pt-BR">','<html lang="pt-BR" data-preview="true">');
     // The banner comes with the HTML: inserted after the catalog loads, it pushed the page down (CLS).
@@ -245,7 +252,7 @@ function staticFile(req,res,pathname,lang) {
     if(head)body=withHead(body.toString('utf8'),head,lang);
     const prepared=prepare(body,type);
     textFiles.set(cacheKey,{version,prepared});
-    return replyBuffer(req,res,prepared,'no-cache',head?.status);
+    return replyBuffer(req,res,prepared,cache,head?.status);
   }
   const {size,mtimeMs}=info, tag=`"${size.toString(16)}-${Math.floor(mtimeMs).toString(16)}"`;
   const headers={'Content-Type':type,'Accept-Ranges':'bytes','Cache-Control':asset?'public, max-age=86400':'no-cache','ETag':tag};
@@ -300,6 +307,7 @@ const server = createServer({
     if(!preview && ![`127.0.0.1:${req.socket.localPort}`,`localhost:${req.socket.localPort}`].includes(req.headers.host)){
       return json(res,421,{error:'Use o endereço local da loja.'});
     }
+    if (pathname.startsWith('/admin/api/')) return await admin.api(req, res, pathname, url);
     if (pathname.startsWith('/api/stripe/')) {
       if (!stripe) return json(res,404,{error:'Página não encontrada.'});
       if (pathname === '/api/stripe/checkout' && req.method === 'POST') {

@@ -32,3 +32,17 @@ export async function start(t, preview, stripeMode = 'off') {
   const get=(route, options)=>fetch(origin+route,options);
   return {get,origin,database,storeFile,uploadDir};
 }
+
+export async function createAdminUser(storeFile, email, password) {
+  const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'scripts/admin-user.mjs', email], {
+    env: { ...process.env, BOP_STORE_DB_FILE: storeFile },
+    stdio: ['pipe', 'ignore', 'ignore'],
+  });
+  const exited = once(child, 'exit');
+  child.stdin.on('error', error => {
+    if (error.code !== 'EPIPE') child.emit('error', error);
+  });
+  child.stdin.end(password + '\n');
+  const [code] = await exited;
+  return code;
+}
