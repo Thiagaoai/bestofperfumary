@@ -1,6 +1,40 @@
 import { chmodSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
+export const CATEGORIES = ['decantes', 'dupes', 'nichos'];
+export const GROUPS = ['Designer', 'Nicho', 'Yusuf Bhai', 'Árabes', 'Importados', 'Brasil'];
+export const FAMILY_TERMS = [
+  'Almiscarado', 'Amadeirado', 'Ambarado', 'Aquático', 'Aromático', 'Atalcado', 'Aveludado',
+  'Cítrico', 'Couro', 'Doce', 'Especiado', 'Floral', 'Frutado',
+];
+export const AXES = [
+  ['woody', 'Amadeirado'], ['amber', 'Ambarado'], ['floral', 'Floral'], ['spice', 'Especiado'],
+  ['fruit', 'Frutado'], ['velvet', 'Aveludado'], ['citrus', 'Cítrico'], ['sweet', 'Doce'],
+];
+export const DEFAULT_VARIANTS = {
+  decantes: [
+    { id: '1', label: '1 ml' }, { id: '2', label: '2 ml' }, { id: '5', label: '5 ml' },
+    { id: '10', label: '10 ml' }, { id: 'travel', label: 'Travel size' },
+  ],
+  dupes: [{ id: 'bottle', label: 'Frasco' }],
+  nichos: [{ id: 'bottle', label: 'Frasco' }],
+};
+
+export class ValidationError extends Error {
+  constructor(field, message = 'Valor inválido.') {
+    super(message);
+    this.name = 'ValidationError';
+    this.field = field;
+  }
+}
+
+export class ConflictError extends Error {
+  constructor(message = 'Outra pessoa alterou este produto. Recarregue para ver a versão atual.') {
+    super(message);
+    this.name = 'ConflictError';
+  }
+}
+
 const schema = `
   CREATE TABLE IF NOT EXISTS products (
     id TEXT PRIMARY KEY,
@@ -42,6 +76,153 @@ const schema = `
   ) STRICT;
 `;
 
+const productIdPattern = /^[a-z0-9-]{2,80}$/;
+const variantIdPattern = /^[a-z0-9]{1,12}$/;
+const imagePattern = /^\/(assets\/[a-z0-9-]+\.(webp|png)|uploads\/[a-f0-9]{16}\.(webp|png|jpg))$/;
+const variantRanges = { priceCents: [0, 10_000_000], stock: [0, 100_000], weightG: [1, 30_000] };
+
+function object(value, field) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new ValidationError(field);
+}
+
+function matches(value, pattern, field) {
+  if (typeof value !== 'string' || !pattern.test(value)) throw new ValidationError(field);
+}
+
+function text(value, max, field, { optional = false } = {}) {
+  if (optional && value == null) return null;
+  if (typeof value !== 'string') throw new ValidationError(field);
+  const trimmed = value.trim();
+  if (trimmed.length > max || (!optional && !trimmed)) throw new ValidationError(field);
+  return trimmed;
+}
+
+function httpsUrl(value, field) {
+  const url = typeof value === 'string' && URL.parse(value);
+  if (url?.protocol !== 'https:') throw new ValidationError(field);
+  return value.trim();
+}
+
+function boolean(value, field) {
+  if (typeof value !== 'boolean') throw new ValidationError(field);
+}
+
+function familyName(value) {
+  if (typeof value !== 'string') throw new ValidationError('family');
+  const terms = value.split('·');
+  if (terms.length > 3) throw new ValidationError('family');
+  return terms.map((term, index) => {
+    const lower = term.trim().toLowerCase();
+    const label = FAMILY_TERMS.find(candidate => candidate.toLowerCase() === lower);
+    if (!label) throw new ValidationError('family');
+    return index === 0 ? label : lower;
+  }).join(' · ');
+}
+
+function validateProfile(input, previous) {
+  object(input, 'profile');
+  const { top, heart, base, strengths, url, label } = { ...previous, ...input };
+  const profile = { ...previous };
+  for (const [layer, notes] of Object.entries({ top, heart, base })) {
+    const field = `profile.${layer}`;
+    if (!Array.isArray(notes) || notes.length < 1 || notes.length > 12) throw new ValidationError(field);
+    profile[layer] = Array.from(notes, note => text(note, 60, field));
+  }
+  object(strengths, 'profile.strengths');
+  profile.strengths = Object.fromEntries(AXES.map(([key]) => {
+    const value = strengths[key];
+    if (!Number.isInteger(value) || value < 0 || value > 100) throw new ValidationError(`profile.strengths.${key}`);
+    return [key, value];
+  }));
+  if (url !== undefined) profile.url = url === null || url === '' ? null : httpsUrl(url, 'profile.url');
+  if (label !== undefined) profile.label = text(label, 160, 'profile.label', { optional: true });
+  return profile;
+}
+
+function variantFields(input, prefix = '') {
+  const fields = {};
+  for (const [key, [min, max]] of Object.entries(variantRanges)) {
+    if (!Object.hasOwn(input, key)) continue;
+    const value = input[key];
+    if (value !== null && (!Number.isInteger(value) || value < min || value > max)) {
+      throw new ValidationError(prefix + key);
+    }
+    fields[key] = value;
+  }
+  if (Object.hasOwn(input, 'active')) {
+    boolean(input.active, prefix + 'active');
+    fields.active = input.active;
+  }
+  return fields;
+}
+
+function validateVariants(variants) {
+  if (!Array.isArray(variants) || variants.length < 1 || variants.length > 8) throw new ValidationError('variants');
+  const ids = new Set();
+  return Array.from(variants, (variant, index) => {
+    const field = `variants.${index}`;
+    object(variant, field);
+    const { id, label } = variant;
+    matches(id, variantIdPattern, `${field}.id`);
+    if (ids.has(id)) throw new ValidationError(`${field}.id`, 'Identificador de formato repetido.');
+    ids.add(id);
+    return {
+      id,
+      label: text(label, 30, `${field}.label`),
+      priceCents: null,
+      stock: null,
+      active: true,
+      weightG: null,
+      ...variantFields(variant, `${field}.`),
+    };
+  });
+}
+
+function validateProduct(input, { summary, data: previousData = {} } = {}) {
+  const {
+    id = summary?.id, category = summary?.category, published = summary?.published ?? true,
+    variants = summary?.variants, name, brand, group, family, profile,
+    image, imageContain, reference, concentration, source, counterpartId,
+  } = { ...previousData, ...input };
+
+  matches(id, productIdPattern, 'id');
+  if (!CATEGORIES.includes(category)) throw new ValidationError('category');
+  if (!GROUPS.includes(group)) throw new ValidationError('group');
+  boolean(published, 'published');
+
+  // The seed includes products that have yet to be assigned a family.
+  const hasUnassignedFamily = summary && previousData.family == null && family == null;
+  const data = {
+    name: text(name, 120, 'name'),
+    brand: text(brand, 80, 'brand'),
+    group,
+    family: hasUnassignedFamily ? previousData.family : familyName(family),
+    profile: validateProfile(profile, previousData.profile),
+  };
+  if (image !== undefined) {
+    if (image !== null) matches(image, imagePattern, 'image');
+    data.image = image;
+  }
+  if (imageContain !== undefined) {
+    boolean(imageContain, 'imageContain');
+    data.imageContain = imageContain;
+  }
+  if (reference !== undefined) data.reference = text(reference, 160, 'reference', { optional: true });
+  if (concentration !== undefined) data.concentration = text(concentration, 60, 'concentration', { optional: true });
+  if (source !== undefined) {
+    if (source !== null) object(source, 'source');
+    data.source = source === null ? null : {
+      name: text(source.name, 120, 'source.name'),
+      url: httpsUrl(source.url, 'source.url'),
+    };
+  }
+  if (counterpartId !== undefined) {
+    if (counterpartId !== null && counterpartId !== '') matches(counterpartId, productIdPattern, 'counterpartId');
+    data.counterpartId = counterpartId || null;
+  }
+  return { id, category, published, data, variants: validateVariants(variants) };
+}
+
 function transaction(db, write) {
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -81,6 +262,53 @@ function seedCatalog(db, seed) {
   });
 }
 
+const adminSelect = `
+  SELECT p.id, p.category, p.published, p.updated_at, p.data,
+         v.id AS variant_id, v.label, v.price_cents, v.stock, v.active, v.weight_g
+  FROM products AS p
+  LEFT JOIN variants AS v ON v.product_id = p.id
+`;
+
+function adminVariant(row) {
+  return {
+    id: row.variant_id,
+    label: row.label,
+    priceCents: row.price_cents,
+    stock: row.stock,
+    active: row.active === 1,
+    weightG: row.weight_g,
+  };
+}
+
+function adminProducts(rows) {
+  const products = new Map();
+  for (const row of rows) {
+    if (!products.has(row.id)) {
+      const data = JSON.parse(row.data);
+      products.set(row.id, {
+        data,
+        summary: {
+          id: row.id,
+          category: row.category,
+          name: data.name,
+          brand: data.brand,
+          image: data.image ?? null,
+          published: row.published === 1,
+          updatedAt: row.updated_at,
+          variants: [],
+        },
+      });
+    }
+    if (row.variant_id !== null) products.get(row.id).summary.variants.push(adminVariant(row));
+  }
+  return products;
+}
+
+function nextUpdatedAt(previous) {
+  // Ensure separate writes get different revision tokens even in the same millisecond.
+  return new Date(Math.max(Date.now(), Date.parse(previous) + 1)).toISOString();
+}
+
 export function openStore(path, { seed } = {}) {
   const db = new DatabaseSync(path);
   try {
@@ -108,6 +336,23 @@ export function openStore(path, { seed } = {}) {
 
   let version = 1;
   const dataVersion = db.prepare('PRAGMA data_version');
+  const productById = db.prepare(`${adminSelect} WHERE p.id = ? ORDER BY v.position`);
+  const productExists = db.prepare('SELECT 1 FROM products WHERE id = ?');
+  const audit = db.prepare('INSERT INTO audit (at, user_email, action, product_id, detail) VALUES (?, ?, ?, ?, ?)');
+
+  function readProduct(id) {
+    return adminProducts(productById.all(id)).get(id);
+  }
+
+  function checkCounterpart(id) {
+    if (id && !productExists.get(id)) throw new ValidationError('counterpartId', 'Produto relacionado não encontrado.');
+  }
+
+  function write(change) {
+    const result = transaction(db, change);
+    version += 1;
+    return result;
+  }
 
   return {
     db,
@@ -149,6 +394,82 @@ export function openStore(path, { seed } = {}) {
         if (!catalog.has(product.counterpartId)) delete product.counterpartId;
       }
       return [...catalog.values()];
+    },
+    list() {
+      const rows = db.prepare(`${adminSelect} ORDER BY p.position, v.position`).all();
+      return Array.from(adminProducts(rows).values(), ({ summary }) => summary);
+    },
+    get(id) {
+      if (typeof id !== 'string') return undefined;
+      const product = readProduct(id);
+      if (product) return { ...product.data, ...product.summary };
+    },
+    create(input, userEmail) {
+      object(input, 'product');
+      const { id, category, published, data, variants } = validateProduct(input);
+      return write(() => {
+        if (productExists.get(id)) throw new ConflictError('Já existe um produto com este identificador.');
+        checkCounterpart(data.counterpartId);
+        const updatedAt = new Date().toISOString();
+        db.prepare(`
+          INSERT INTO products (id, category, published, data, updated_at, position)
+          VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), -10) + 10 FROM products))
+        `).run(id, category, Number(published), JSON.stringify(data), updatedAt);
+        insertVariants(db, id, variants);
+        audit.run(updatedAt, userEmail, 'create', id, null);
+        return readProduct(id).summary;
+      });
+    },
+    update(id, input, userEmail) {
+      object(input, 'product');
+      matches(id, productIdPattern, 'id');
+      return write(() => {
+        const current = readProduct(id);
+        if (!current) throw new ValidationError('id', 'Produto não encontrado.');
+        if (input.updatedAt !== current.summary.updatedAt) throw new ConflictError();
+        if (Object.hasOwn(input, 'id') && input.id !== id) throw new ValidationError('id');
+
+        const { category, published, data, variants } = validateProduct(input, current);
+        checkCounterpart(data.counterpartId);
+        const updatedAt = nextUpdatedAt(current.summary.updatedAt);
+        const merged = { ...current.data, ...data };
+        db.prepare('UPDATE products SET category = ?, published = ?, data = ?, updated_at = ? WHERE id = ?')
+          .run(category, Number(published), JSON.stringify(merged), updatedAt, id);
+        db.prepare('DELETE FROM variants WHERE product_id = ?').run(id);
+        insertVariants(db, id, variants);
+        audit.run(updatedAt, userEmail, 'update', id, null);
+        return readProduct(id).summary;
+      });
+    },
+    setVariant(productId, variantId, patch, userEmail) {
+      object(patch, 'variant');
+      matches(productId, productIdPattern, 'productId');
+      matches(variantId, variantIdPattern, 'variantId');
+      const fields = variantFields(patch);
+      return write(() => {
+        const row = db.prepare(`
+          SELECT p.updated_at, v.id AS variant_id, v.label, v.price_cents, v.stock, v.active, v.weight_g
+          FROM variants AS v
+          JOIN products AS p ON p.id = v.product_id
+          WHERE v.product_id = ? AND v.id = ?
+        `).get(productId, variantId);
+        if (!row) throw new ValidationError('variantId', 'Formato não encontrado.');
+
+        const previous = adminVariant(row);
+        const variant = { ...previous, ...fields };
+        const detail = { variant: variantId };
+        for (const [key, value] of Object.entries(fields)) {
+          if (value !== previous[key]) detail[key] = [previous[key], value];
+        }
+        db.prepare(`
+          UPDATE variants SET price_cents = ?, stock = ?, active = ?, weight_g = ?
+          WHERE product_id = ? AND id = ?
+        `).run(variant.priceCents, variant.stock, Number(variant.active), variant.weightG, productId, variantId);
+        const updatedAt = nextUpdatedAt(row.updated_at);
+        db.prepare('UPDATE products SET updated_at = ? WHERE id = ?').run(updatedAt, productId);
+        audit.run(updatedAt, userEmail, 'variant', productId, JSON.stringify(detail));
+        return variant;
+      });
     },
     close() {
       db.close();
