@@ -78,7 +78,7 @@ function home() {
       <p>${t('Leve o decante, use por alguns dias e guarde o frasco para o perfume que não sair da sua cabeça.')}</p>
       <div class="actions">
         <a class="button gold" href="/decantes" data-route>${t('Explorar decantes')} <span aria-hidden="true">↗</span></a>
-        <button class="button" type="button" data-video><span class="play-icon" aria-hidden="true">▶</span> ${t('Ver o filme Promise')}</button>
+        <button class="button" type="button" data-video><span class="play-icon" aria-hidden="true">▶</span> ${t('Ver o filme YB Promise')}</button>
       </div>
     </div>
   </section>
@@ -86,11 +86,11 @@ function home() {
     ${Object.entries(collection).map(([key,c])=>`<a class="collection-link" data-route href="/${key}"><span class="collection-name">${t(c.title)}</span><small>${t(c.short)}</small><span class="arrow" aria-hidden="true">↗</span></a>`).join('')}
   </nav></div>
   <section class="wrap scent-entry" aria-labelledby="scent-entry-title">
-    <div><h2 id="scent-entry-title">${tr('O que combina com você?','What suits you?')}</h2></div>
+    <div><h2 id="scent-entry-title">${tr('Qual perfume <em>testar</em> primeiro?','Which fragrance should you <em>try</em> first?')}</h2></div>
     <a href="${scentPath}" class="button gold" data-route>${tr('Fazer o teste olfativo','Take the scent quiz')} <span aria-hidden="true">↗</span></a>
   </section>
   <section class="wrap section">
-    <div class="section-heading"><div><h2>${t('Para começar')}</h2></div><a class="inline-link" data-route href="/decantes">${t('Ver decantes')}</a></div>
+    <div class="section-heading"><div><h2>${tr('Perfumes que valem a <em>prova</em>','Fragrances worth <em>trying</em>')}</h2></div><a class="inline-link" data-route href="/decantes">${t('Ver a coleção de decantes')}</a></div>
     <div class="product-grid featured-grid">${shortlist.map(card).join('')}</div>
   </section>
   <section class="wrap film-section" aria-labelledby="film-title">
