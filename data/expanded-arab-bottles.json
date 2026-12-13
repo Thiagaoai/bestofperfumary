@@ -38,6 +38,78 @@
     }
   },
   {
+    "slug": "maison-asrar-regent",
+    "name": "Regent",
+    "brand": "Maison Asrar",
+    "family": "Cítrico · ambarado",
+    "url": "https://maisonasrar.com/products/regent",
+    "concentration": "Eau de Parfum",
+    "top": [
+      "Bergamota",
+      "Tangerina",
+      "Gengibre",
+      "Toranja"
+    ],
+    "heart": [
+      "Jasmim",
+      "Flor de laranjeira",
+      "Raiz de íris"
+    ],
+    "base": [
+      "Âmbar-cinzento",
+      "Cedro",
+      "Almíscar",
+      "Patchouli",
+      "Sândalo",
+      "Fava tonka"
+    ],
+    "strengths": {
+      "woody": 72,
+      "amber": 76,
+      "floral": 60,
+      "spice": 50,
+      "fruit": 37,
+      "velvet": 66,
+      "citrus": 89,
+      "sweet": 39
+    }
+  },
+  {
+    "slug": "maison-asrar-belgravia",
+    "name": "Belgravia",
+    "brand": "Maison Asrar",
+    "family": "Amadeirado · almiscarado",
+    "url": "https://maisonasrar.com/products/belgravia",
+    "concentration": "Eau de Parfum",
+    "top": [
+      "Bergamota",
+      "Groselha preta",
+      "Limão"
+    ],
+    "heart": [
+      "Lírio-do-vale",
+      "Frésia",
+      "Sândalo",
+      "Caramelo"
+    ],
+    "base": [
+      "Vetiver",
+      "Cedro",
+      "Musgo",
+      "Almíscar"
+    ],
+    "strengths": {
+      "woody": 86,
+      "amber": 33,
+      "floral": 57,
+      "spice": 20,
+      "fruit": 44,
+      "velvet": 70,
+      "citrus": 72,
+      "sweet": 44
+    }
+  },
+  {
     "slug": "maison-asrar-vanguard",
     "name": "Vanguard",
     "brand": "Maison Asrar",

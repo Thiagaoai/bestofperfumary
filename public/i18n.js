@@ -66,7 +66,7 @@ const english = {
   'Todos':'All','Brasil':'Brazil','Nicho':'Niche','Árabes':'Arab fragrances','Importados':'Other imports','Criação da casa':'House original',
   'Amadeirado':'Woody','Ambarado':'Amber','Floral':'Floral','Especiado':'Spicy',
   'Frutado':'Fruity','Aveludado':'Velvety','Cítrico':'Citrus','Doce':'Sweet',
-  'Aromático':'Aromatic','Aquático':'Aquatic','Atalcado':'Powdery','Couro':'Leather',
+  'Almiscarado':'Musky','Aromático':'Aromatic','Aquático':'Aquatic','Atalcado':'Powdery','Couro':'Leather',
   'Fragrantica · Nicho 2025':'Fragrantica · Niche 2025',
   'Yusuf Bhai · Catálogo da casa':'Yusuf Bhai · House catalog',
   'Thera · Seleção de mais vendidos':'Thera · Best-seller selection',
