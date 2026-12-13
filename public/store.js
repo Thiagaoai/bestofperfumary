@@ -74,7 +74,6 @@ function home() {
   return `<section class="hero" aria-labelledby="hero-title">
     <picture><source media="(max-width: 480px)" srcset="/assets/hero-mobile.webp"><img class="hero-image" src="/assets/hero.webp" alt="" fetchpriority="high" width="1600" height="900"></picture>
     <div class="wrap hero-content">
-      <p class="kicker">Haute Parfumerie</p>
       <h1 id="hero-title">${t('Perfume se escolhe')}<br><em>${t('na pele.')}</em></h1>
       <p>${t('Leve o decante, use por alguns dias e guarde o frasco para o perfume que não sair da sua cabeça.')}</p>
       <div class="actions">
@@ -87,17 +86,16 @@ function home() {
     ${Object.entries(collection).map(([key,c])=>`<a class="collection-link" data-route href="/${key}"><span class="collection-name">${t(c.title)}</span><small>${t(c.short)}</small><span class="arrow" aria-hidden="true">↗</span></a>`).join('')}
   </nav></div>
   <section class="wrap scent-entry" aria-labelledby="scent-entry-title">
-    <div><p class="kicker">${tr('Descoberta olfativa','Scent discovery')}</p><h2 id="scent-entry-title">${tr('O que combina com você?','What suits you?')}</h2></div>
+    <div><h2 id="scent-entry-title">${tr('O que combina com você?','What suits you?')}</h2></div>
     <a href="${scentPath}" class="button gold" data-route>${tr('Fazer o teste olfativo','Take the scent quiz')} <span aria-hidden="true">↗</span></a>
   </section>
   <section class="wrap section">
-    <div class="section-heading"><div><p class="kicker">${t('Seleção da casa')}</p><h2>${t('Para começar')}</h2></div><a class="inline-link" data-route href="/decantes">${t('Ver decantes')}</a></div>
+    <div class="section-heading"><div><h2>${t('Para começar')}</h2></div><a class="inline-link" data-route href="/decantes">${t('Ver decantes')}</a></div>
     <div class="product-grid featured-grid">${shortlist.map(card).join('')}</div>
   </section>
   <section class="wrap film-section" aria-labelledby="film-title">
     <button type="button" class="film-cover" data-video aria-label="${tr('Reproduzir o filme YB Promise, 20 segundos','Play the 20-second YB Promise film')}"><span class="play-icon" aria-hidden="true">▶</span></button>
-    <div class="film-copy"><p class="kicker">${t('Inspirado em Promise, de Frédéric Malle')}</p>
-      <h2 id="film-title">YB <em>Promise</em></h2>
+    <div class="film-copy"><h2 id="film-title">YB <em>Promise</em></h2>
       <p>${t('Não espere um floral leve. A saída corta com maçã, pimenta-rosa e alecrim; depois, duas rosas e cravo assentam sobre patchouli, lábdano e cipriol.')}</p>
       <ul class="feature-tags"><li>${t('Amadeirado')}</li><li>${t('Floral')}</li><li>${t('Ambarado')}</li></ul>
       <div class="actions"><a class="button gold" href="/perfume/yb-promise" data-route>${t('Conhecer YB Promise')}</a></div>
@@ -121,7 +119,7 @@ function catalog(category) {
   const groups=['Todos',...new Set([...(grouped?dupeSections:[]),...entries.map(p=>p.group)])];
   const brandEntries=grouped ? entries.filter(p=>matchesCollection(p,filters.group)) : entries;
   return `<section class="catalog-banner"><div class="wrap">
-    <p class="kicker">Best of Perfumary</p><h1>${t(c.title)}</h1><p>${t(c.description)}</p>
+    <h1>${t(c.title)}</h1><p>${t(c.description)}</p>
   </div></section>
   <section class="wrap catalog-content" aria-label="${tr('Catálogo de ','Browse ')}${t(c.title)}">
     <div class="catalog-tools">
@@ -183,11 +181,11 @@ function radar(profile,title=t('Roda olfativa')) {
 function profileMarkup(p) {
   const d=p.profile;
   const compare=`<a class="button" href="${scentPath}/${html(p.id)}" data-route>${tr('Combina comigo?','Does it suit me?')} <span aria-hidden="true">↗</span></a>`;
-  if(!d) return `<section class="wrap profile-section"><p class="kicker">${t('Ficha olfativa')}</p><h2>${t('Notas em verificação')}</h2>
+  if(!d) return `<section class="wrap profile-section"><h2>${t('Notas em verificação')}</h2>
     <p>${p.family ? tr('Perfil preliminar da curadoria · ','Preliminary scent profile · ')+html(family(p.family))+'. ' : ''}${t('A pirâmide e os gráficos aparecem após a revisão das notas desta fragrância.')}</p>${compare}</section>`;
   const order=[['top','Saída'],['heart','Coração'],['base','Fundo']];
   const sorted=[...axes].sort((a,b)=>(d.strengths?.[b[0]]??0)-(d.strengths?.[a[0]]??0));
-  return `<section class="wrap profile-section" id="perfil"><p class="kicker">${t('Ficha olfativa')}</p><h2>${t('Por dentro da fragrância')}</h2>
+  return `<section class="wrap profile-section" id="perfil"><h2>${t('Por dentro da fragrância')}</h2>
     <p>${t('As camadas da fragrância e a intensidade percebida de seus acordes.')}</p>
     ${d.referenceName?`<aside class="profile-reference"><strong>${t('Perfil da fragrância de referência')}</strong>
       <p>${html(d.referenceName)} · ${t('Este perfil descreve o perfume de referência da inspiração.')}</p></aside>`:''}
