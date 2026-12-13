@@ -28,6 +28,7 @@ const english = {
   'Nenhuma fragrância encontrada. Tente outra busca ou escolha outro filtro.':'No fragrances found. Try another search or filter.',
   'Fragrância não encontrada':'Fragrance not found','Voltar ao catálogo':'Back to the catalog',
   'Início':'Home','Formato':'Size','Frasco':'Full bottle','Sob consulta':'Price on request',
+  'Esgotado':'Sold out',
   'Ver o filme':'Watch the film','Adicionar à sacola':'Add to bag','Sacola':'Bag','Sua sacola':'Your bag',
   'Sua sacola está vazia.':'Your bag is empty.','Simular pedido':'Try demo checkout','Voltar à sacola':'Back to bag',
   'Simulação concluída':'Demo checkout complete',

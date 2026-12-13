@@ -1,38 +1,11 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { once } from 'node:events';
+import { readFile, stat } from 'node:fs/promises';
 import { request } from 'node:http';
 import { test } from 'node:test';
+import { openStore } from '../data/store-db.mjs';
 import { translate, translateFamily } from '../public/i18n.js';
 import { fragranceImpressions } from '../public/fragrance-impressions.js';
-
-async function start(t, preview, stripeMode = 'off') {
-  const directory=await mkdtemp(join(tmpdir(),'bop-test-'));
-  const database=join(directory,'orders.sqlite');
-  const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning','server.mjs'],{
-    env:{...process.env,PORT:'0',BOP_PREVIEW:preview?'1':'0',BOP_PREVIEW_HOST:'preview.example.test',BOP_DB_FILE:database,
-      BOP_STRIPE_MODE:stripeMode,BOP_STRIPE_KEY:'sk_test_fixture',BOP_STRIPE_WEBHOOK_SECRET:'whsec_fixture',
-      BOP_STRIPE_DB_FILE:join(directory,'stripe-test.sqlite') },
-    stdio:['ignore','pipe','inherit'],
-  });
-  const exited=once(child,'exit');
-  t.after(async()=>{
-    child.kill();
-    await exited;
-    await rm(directory,{recursive:true,force:true});
-  });
-  const [started]=await Promise.race([
-    once(child.stdout,'data'),
-    exited.then(()=>{throw Error('Store server exited before startup.');}),
-  ]);
-  const origin=started.toString().match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-  assert.ok(origin);
-  const get=(route, options)=>fetch(origin+route,options);
-  return {get,origin,database};
-}
+import { start } from './helpers.mjs';
 
 test('catalog, every product route, media, translations and preview separation', async t=>{
   const {get,database}=await start(t,true,'test');
@@ -181,8 +154,32 @@ test('catalog, every product route, media, translations and preview separation',
   await assert.rejects(stat(database),{code:'ENOENT'});
 });
 
+test('the store reads products and prices from the catalog database', async t => {
+  const { get, storeFile, uploadDir } = await start(t, true);
+  assert.ok((await stat(uploadDir)).isDirectory());
+  const initialCatalog = await (await get('/api/catalog')).json();
+  assert.equal(initialCatalog.products.find(p => p.id === 'aventus').variants.find(v => v.id === '5').priceCents, null);
+  assert.match(await (await get('/perfume/aventus')).text(), /<title>Decante Aventus · Creed/);
+
+  const store = openStore(storeFile, {});
+  try {
+    store.setVariant('aventus', '5', { priceCents: 8900 }, 'test@example.com');
+    const { products } = await (await get('/api/catalog')).json();
+    assert.equal(products.find(p => p.id === 'aventus').variants.find(v => v.id === '5').priceCents, 8900);
+
+    const product = store.get('aventus');
+    store.update('aventus', { ...product, name: 'Aventus Absolu' }, 'test@example.com');
+  } finally {
+    store.close();
+  }
+
+  const page = await (await get('/perfume/aventus')).text();
+  assert.match(page, /<title>Decante Aventus Absolu · Creed/);
+  assert.match(page, /<meta property="og:title" content="Decante Aventus Absolu · Creed/);
+});
+
 test('local checkout validates, is idempotent, and leaves order data private',async t=>{
-  const {get,origin,database}=await start(t,false);
+  const {get,origin,database,storeFile}=await start(t,false);
   assert.doesNotMatch(await (await get('/')).text(),/preview-banner/);
   const form={name:'Teste editorial',email:'qa@example.test',key:'checkout-demo-fixture-a',items:[{id:'aventus',variant:'travel',quantity:2}]};
   const submit=(value,headers={})=>get('/api/requests',{method:'POST',
@@ -204,6 +201,15 @@ test('local checkout validates, is idempotent, and leaves order data private',as
   assert.match(id,/^BOP-[A-F0-9]{12}$/);
   assert.equal((await (await submit(form)).json()).id,id);
   assert.equal((await submit({...form,items:[{...form.items[0],quantity:3}]})).status,409);
+  const store = openStore(storeFile, {});
+  try {
+    store.setVariant('aventus', 'travel', { stock: 0 }, 'test@example.com');
+  } finally {
+    store.close();
+  }
+  const soldOut = await submit({ ...form, key: 'checkout-demo-fixture-b' });
+  assert.equal(soldOut.status, 400);
+  assert.deepEqual(await soldOut.json(), { error: 'Um dos itens ou volumes não está disponível.' });
   assert.equal((await get('/api/requests')).status,404);
   const unexpectedHost=await new Promise((resolve,reject)=>{
     const req=request(origin,{headers:{Host:'example.test'}},res=>{res.resume();resolve(res.statusCode);});

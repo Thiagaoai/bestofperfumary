@@ -1,10 +1,11 @@
 import { createServer } from 'node:http';
-import { createReadStream, readFileSync, realpathSync, statSync } from 'node:fs';
+import { createReadStream, mkdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { products, sources } from './data/catalog.mjs';
+import { openStore } from './data/store-db.mjs';
 import { translate } from './public/i18n.js';
 import { policyTitle } from './public/store-policies.js';
 import { collection, productTitle } from './public/collections.js';
@@ -21,11 +22,14 @@ if (deployed && process.env.BOP_STRIPE_MODE && process.env.BOP_STRIPE_MODE !== '
   throw Error('O deploy público funciona em modo de demonstração.');
 }
 process.umask(0o077);
+const storeFile = process.env.BOP_STORE_DB_FILE ?? fileURLToPath(new URL('./data/store.sqlite', import.meta.url));
+const uploadDir = process.env.BOP_UPLOAD_DIR ?? fileURLToPath(new URL('./data/uploads', import.meta.url));
+mkdirSync(uploadDir, { recursive: true });
+const store = openStore(storeFile, { seed: products });
 const stripe = !preview && process.env.BOP_STRIPE_MODE && process.env.BOP_STRIPE_MODE !== 'off'
-  ? (await import('./stripe-checkout.mjs')).stripeSandbox(process.env, products) : null;
+  ? (await import('./stripe-checkout.mjs')).stripeSandbox(process.env, store.catalog()) : null;
 const db = preview || stripe ? null : (await import('./data/orders.mjs')).db;
 const publicDir = realpathSync(fileURLToPath(new URL('./public', import.meta.url)));
-const byId = new Map(products.map(p => [p.id,p]));
 const mime = {
   '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8',
   '.js':'text/javascript; charset=utf-8', '.vtt':'text/vtt; charset=utf-8',
@@ -44,8 +48,23 @@ function prepare(body, type, brotliQuality=5) {
   const tags=Object.fromEntries(Object.entries(variants).map(([encoding,data])=>[encoding,etagFor(data,encoding)]));
   return { ...variants, tags, type };
 }
-const catalog = prepare(JSON.stringify({products,sources,preview,...(stripe ? {stripeTest:stripe.itemsForSale} : {})}), 'application/json; charset=utf-8',11);
 const textFiles = new Map();
+let catalogChangeMark, catalogSnapshot;
+
+function current() {
+  const changeMark = store.changeMark;
+  if (changeMark !== catalogChangeMark) {
+    const products = store.catalog();
+    const byId = new Map(products.map(p => [p.id, p]));
+    const body = JSON.stringify({ products, sources, preview, ...(stripe ? { stripeTest: stripe.itemsForSale } : {}) });
+    const prepared = prepare(body, 'application/json; charset=utf-8', 11);
+    catalogSnapshot = { products, byId, prepared };
+    catalogChangeMark = changeMark;
+    textFiles.clear();
+  }
+  return catalogSnapshot;
+}
+
 const siteOrigin = previewHost ? 'https://' + previewHost : null;
 const robots = prepare('User-agent: *\nAllow: /\n', 'text/plain; charset=utf-8');
 const homeHead = {
@@ -72,7 +91,7 @@ function pageHead(pathname, lang) {
   const en = lang === 'en', suffix = ' · Best of Perfumary';
   const head = { ...homeHead[lang], path, status:200, image:'/assets/hero.webp' };
   if (section === 'perfume' || (section === 'perfil-olfativo' && id)) {
-    const p = byId.get(id);
+    const p = current().byId.get(id);
     if (!p) return { ...head, path:'/404', status:404, title:(en ? 'Fragrance not found' : 'Fragrância não encontrada') + suffix };
     if (section === 'perfume') return { ...head, title:productTitle(p, lang) + suffix, description:productDescription(p, lang), image:p.image ?? head.image };
   }
@@ -181,11 +200,12 @@ async function order(req,res) {
   if(!Array.isArray(form.items)||form.items.length<1||form.items.length>45){
     return json(res,400,{error:'Confira os itens da sacola.'});
   }
+  const {byId}=current();
   const items=[],seen=new Set();
   for(const line of form.items){
     const p=byId.get(line?.id),v=p?.variants.find(variant=>variant.id===line?.variant);
     const key=`${p?.id}:${v?.id}`;
-    if(!v||seen.has(key)||!Number.isInteger(line.quantity)||line.quantity<1||line.quantity>10){
+    if(!v||v.soldOut||seen.has(key)||!Number.isInteger(line.quantity)||line.quantity<1||line.quantity>10){
       return json(res,400,{error:'Um dos itens ou volumes não está disponível.'});
     }
     seen.add(key);
@@ -294,7 +314,7 @@ const server = createServer({
       }
       return json(res,404,{error:'Página não encontrada.'});
     }
-    if(pathname==='/api/catalog'&&(req.method==='GET'||req.method==='HEAD'))return replyBuffer(req,res,catalog,'no-cache');
+    if(pathname==='/api/catalog'&&(req.method==='GET'||req.method==='HEAD'))return replyBuffer(req,res,current().prepared,'no-cache');
     if(pathname==='/api/requests'&&req.method==='POST'){
       if(preview||stripe)return json(res,403,{error:'Este ambiente permite apenas simular um pedido.'});
       return await order(req,res);
@@ -307,6 +327,7 @@ const server = createServer({
     else res.end();
   }
 });
+current();
 server.listen(port,bindHost,()=>{
   console.log(`Best of Perfumary · http://${bindHost}:${server.address().port}`);
 });
@@ -318,6 +339,7 @@ function shutDown() {
     clearTimeout(gracePeriod);
     stripe?.close();
     db?.close();
+    store.close();
   });
 }
 process.once('SIGTERM',shutDown);

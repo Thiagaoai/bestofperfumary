@@ -7,6 +7,8 @@ services:
       BOP_PREVIEW_HOST: ${BOP_PREVIEW_HOST:-}
     expose:
       - "4173"
+    volumes:
+      - store-data:/data
     init: true
     read_only: true
     cap_drop:
@@ -15,3 +17,6 @@ services:
       - no-new-privileges:true
     restart: unless-stopped
     stop_grace_period: 12s
+
+volumes:
+  store-data:

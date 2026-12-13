@@ -18,11 +18,13 @@ ENV NODE_ENV=production \
     BOP_PREVIEW=1 \
     BOP_STRIPE_MODE=off \
     PORT=4173
+ENV BOP_STORE_DB_FILE=/data/store.sqlite BOP_UPLOAD_DIR=/data/uploads
 COPY --from=checks /app/server.mjs /app/stripe-checkout.mjs ./
 COPY --from=checks /app/node_modules ./node_modules
 COPY --from=checks /app/data ./data
 COPY --from=checks /app/public ./public
 COPY scripts/healthcheck.mjs ./scripts/
+RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 4173
 HEALTHCHECK --interval=15s --timeout=4s --start-period=5s --retries=3 CMD ["node", "scripts/healthcheck.mjs"]
