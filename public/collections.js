@@ -1,8 +1,8 @@
 // Shared by the browser (store.js) and the server (page titles and meta tags).
 export const collection = {
-  decantes: { title:'Decantes', short:'1 a 10 ml e Travel size', description:'Experimente perfumes de grife, árabes, de nicho e outros importados, além da seleção Yusuf Bhai, em 1, 2, 5 ou 10 ml e Travel size.' },
-  dupes: { title:'Dupes', short:'Inspirações e perfumaria árabe', description:'Explore as interpretações da Yusuf Bhai, os perfumes brasileiros da Thera e a seleção árabe em frasco.' },
-  nichos: { title:'Nichos', short:'Frascos sob encomenda', description:'Perfumaria de nicho das nossas casas selecionadas e da votação da Fragrantica. Todos os frascos são sob encomenda.' },
+  decantes: { title:'Decantes', short:'De grife a nicho, sem pressa de escolher', description:'Alterne perfumes de grife, árabes e de nicho conforme o dia ou a noite.' },
+  dupes: { title:'Dupes', short:'Explore inspirações e perfumes árabes', description:'Frascos inteiros para usar todos os dias, sem guardar para ocasiões raras.' },
+  nichos: { title:'Nichos', short:'O frasco definitivo, sob encomenda', description:'Você escolhe o perfume de nicho e recebe o preço e o prazo antes de confirmar a encomenda.' },
 };
 
 export function productTitle(p, lang) {

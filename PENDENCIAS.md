@@ -39,9 +39,13 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
 
   Em 13/12/2026, Gustavo aprovou a descrição padrão da loja: "Decantes de perfumes importados, árabes e de nicho para conhecer na pele antes de comprar o frasco." Ela está em `public/index.html` e em `homeHead`, no `server.mjs`.
 
-  Gustavo também aprovou a abertura da home (versão PT/EN em `public/i18n.js`): "Perfume se escolhe *na pele.*" e "Leve o decante, use por alguns dias e guarde o frasco para o perfume que não sair da sua cabeça." As referências usadas foram Scento, Tabs, Amyi, Surrender to Chance, Bloom e MicroPerfumes. Falta passar pelos mesmos critérios:
-  - os textos de apoio das coleções;
-  - a seção do filme.
+  Gustavo também aprovou a abertura da home (versão PT/EN em `public/i18n.js`): "Perfume se escolhe *na pele.*" e "Leve o decante, use por alguns dias e guarde o frasco para o perfume que não sair da sua cabeça." As referências usadas foram Scento, Tabs, Amyi, Surrender to Chance, Bloom e MicroPerfumes. Ainda em 13/12/2026, os textos das coleções e da seção do filme foram propostos pelo Codex e pelo Antigravity (via Orca) e aprovados na combinação abaixo. As frases que citavam marcas foram deixadas de fora, para não engessar.
+  - Decantes: "De grife a nicho, sem pressa de escolher". No topo da coleção: "Alterne perfumes de grife, árabes e de nicho conforme o dia ou a noite."
+  - Dupes: "Explore inspirações e perfumes árabes". No topo da coleção: "Frascos inteiros para usar todos os dias, sem guardar para ocasiões raras."
+  - Nichos: "O frasco definitivo, sob encomenda". No topo da coleção: "Você escolhe o perfume de nicho e recebe o preço e o prazo antes de confirmar a encomenda."
+  - Filme: "Inspirado em Promise, de Frédéric Malle", "YB *Promise*", "Não espere um floral leve…" e o botão "Conhecer YB Promise".
+
+  Os cartões da Thera, que não têm família olfativa cadastrada, passaram a mostrar o grupo ("Brasil") como subtítulo, e não mais o texto da coleção. Ainda sem revisão: "O que combina com você?", "Para começar" e "Haute Parfumerie".
 
   As descrições por página geradas no servidor trazem só nome, marca e "inspirado em", que vêm do catálogo.
 

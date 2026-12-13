@@ -53,7 +53,7 @@ function art(p) {
 }
 function card(p) {
   const detail = href(p);
-  const subtitle = p.family ? family(p.family) : p.reference ? tr('Inspirado em ','Inspired by ') + p.reference : t(collection[p.category].short);
+  const subtitle = p.family ? family(p.family) : p.reference ? tr('Inspirado em ','Inspired by ') + p.reference : t(p.group);
   return `<article class="card">
     <a class="card-image-link" href="${detail}" data-route aria-label="${tr('Ver ','View ')}${html(p.name)}">${art(p)}</a>
     <div class="card-body">
@@ -96,11 +96,11 @@ function home() {
   </section>
   <section class="wrap film-section" aria-labelledby="film-title">
     <button type="button" class="film-cover" data-video aria-label="${tr('Reproduzir o filme YB Promise, 20 segundos','Play the 20-second YB Promise film')}"><span class="play-icon" aria-hidden="true">▶</span></button>
-    <div class="film-copy"><p class="kicker">${t('Yusuf Bhai · Em foco')}</p>
+    <div class="film-copy"><p class="kicker">${t('Inspirado em Promise, de Frédéric Malle')}</p>
       <h2 id="film-title">YB <em>Promise</em></h2>
-      <p>${t('Maçã e pimenta-rosa abrem caminho para duas rosas. Patchouli, lábdano e cipriol dão profundidade ao fundo.')}</p>
+      <p>${t('Não espere um floral leve. A saída corta com maçã, pimenta-rosa e alecrim; depois, duas rosas e cravo assentam sobre patchouli, lábdano e cipriol.')}</p>
       <ul class="feature-tags"><li>${t('Amadeirado')}</li><li>${t('Floral')}</li><li>${t('Ambarado')}</li></ul>
-      <div class="actions"><a class="button gold" href="/perfume/yb-promise" data-route>${t('Ver a ficha olfativa')}</a></div>
+      <div class="actions"><a class="button gold" href="/perfume/yb-promise" data-route>${t('Conhecer YB Promise')}</a></div>
     </div>
   </section>`;
 }
