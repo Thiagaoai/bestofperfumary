@@ -1,3 +1,5 @@
+import { impressionVoteKey } from './fragrance-impressions.js';
+
 const pages={
   faq:{
     pt:'Perguntas frequentes',en:'Frequently asked questions',
@@ -60,7 +62,7 @@ export function policyMarkup(page,{lang,preview,stripeTest}) {
     content=questionRows.map(([pt,en,answerPt,answerEn])=>'<details class="faq-item"><summary>'+tr(pt,en)+'</summary>'+para(answerPt,answerEn)+'</details>').join('');
   }else if(page==='privacidade'){
     content=heading('Dados no navegador','Browser storage')+
-      para('A loja guarda o idioma e o tema escolhidos, os itens da sacola, as respostas do teste olfativo e o saldo de consultas. Esses dados ficam neste navegador e podem ser apagados abaixo.','The store saves your selected language and theme, bag items, scent quiz answers and remaining searches. This data stays in this browser and can be cleared below.')+
+      para('A loja guarda o idioma e o tema escolhidos, os itens da sacola, as respostas do teste olfativo, o saldo de consultas e seus votos nas fichas. Esses dados ficam neste navegador e podem ser apagados abaixo.','The store saves your selected language and theme, bag items, scent quiz answers, remaining searches and your votes on fragrance pages. This data stays in this browser and can be cleared below.')+
       para('O site da loja carrega os próprios arquivos e não inclui pixels publicitários nem ferramentas de análise de visitantes. As buscas do consultor permanecem no navegador.','The store serves its own files and includes no advertising pixels or visitor analytics tools. Scent guide searches stay in the browser.')+
       heading('Acesso e solicitações','Access and enquiries')+
       (preview?para('A prévia pública usa Cloudflare para disponibilizar o link. O serviço trata dados técnicos de conexão para operar e proteger o acesso. A prévia não oferece formulário de contato nem salva pedidos.','The public preview uses Cloudflare to deliver the link. The service processes technical connection data to operate and secure access. The preview offers no contact form and saves no orders.'):
@@ -70,7 +72,7 @@ export function policyMarkup(page,{lang,preview,stripeTest}) {
       para('Ao abrir o teste de pagamento, você será direcionado à Stripe, que processa os dados informados nessa página. Use somente dados fictícios. O site guarda os itens, o valor simulado e a referência da sessão para confirmar o teste.','When you open a test checkout, Stripe processes the information entered on its page. Use only fictitious data. This website stores the items, simulated amount and session reference to verify the test.'):'')+
       '<p><a class="inline-link" href="https://stripe.com/privacy">'+tr('Privacidade da Stripe','Stripe privacy policy')+'</a></p>'+
       heading('Limpar dados deste navegador','Clear data from this browser')+
-      para('A ação remove as preferências, a sacola, o perfil e a contagem do consultor neste navegador. Em um computador com a versão local, use o atendimento do operador para tratar solicitações já salvas.','This clears preferences, the bag, the scent profile and the guide counter in this browser. For requests already saved on a computer running the local store, contact that operator.')+
+      para('A ação remove as preferências, a sacola, o perfil, a contagem do consultor e os votos nas fichas neste navegador. Em um computador com a versão local, use o atendimento do operador para tratar solicitações já salvas.','This clears preferences, the bag, the scent profile, the guide counter and fragrance votes in this browser. For requests already saved on a computer running the local store, contact that operator.')+
       '<button type="button" class="button" data-clear-shop-storage>'+tr('Limpar dados deste navegador','Clear data from this browser')+'</button><p class="policy-status" role="status" hidden></p>';
   }else{
     content=heading('Uso da prévia','Using the preview')+
@@ -92,7 +94,7 @@ export function policyMarkup(page,{lang,preview,stripeTest}) {
 
 export function clearShopStorage() {
   try { sessionStorage.removeItem('bop-stripe-test-attempt'); } catch {}
-  for(const key of ['bop-theme','bop-lang','bop-cart-v1','bop-scent-profile-v1','bop-scent-guide-uses-v1']) {
+  for(const key of ['bop-theme','bop-lang','bop-cart-v1','bop-scent-profile-v1','bop-scent-guide-uses-v1',impressionVoteKey]) {
     localStorage.removeItem(key);
   }
 }

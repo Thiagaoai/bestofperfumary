@@ -421,3 +421,19 @@ dialog::backdrop{background:#0b0908b9;backdrop-filter:blur(5px)}
 .faq-item summary::marker{color:var(--gold)}
 .faq-item p{padding:0 4px 12px;max-width:650px}
 .policy-nav{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px}
+
+.impressions{margin-block-start:clamp(32px,6vw,68px)}
+.impressions>p{margin-block:10px 22px;max-width:72ch}
+.impressions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;align-items:start}
+.impression-panel{min-width:0}
+.impression-panel h3{border-bottom:1px solid var(--line);padding-block-end:12px}
+.impression-list{list-style:none;padding:0;margin:0}
+.impression-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.impression-item p{margin:0 0 6px;overflow-wrap:anywhere}
+.impression-actions{display:flex;gap:8px;flex-wrap:wrap}
+.impression-actions button{min-height:44px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);font-size:.78rem}
+.impression-actions button:hover{border-color:var(--gold);color:var(--gold)}
+.impression-actions button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);font-weight:700}
+.impression-panel summary{cursor:pointer;color:var(--gold);padding:12px 0;min-height:44px;font-weight:600}
+.impression-panel details:not([open]) .impression-collapse,.impression-panel details[open] .impression-expand{display:none}
+@media(max-width:640px){.impressions-grid{grid-template-columns:minmax(0,1fr)}}

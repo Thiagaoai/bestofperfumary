@@ -1,5 +1,6 @@
 import { translate, translateFamily } from './i18n.js';
 import { createScentGuide, scentPath } from './scent-guide.js';
+import { createImpressions } from './fragrance-impressions.js';
 import { clearShopStorage, policyMarkup, policyTitle } from './store-policies.js';
 
 const main = document.querySelector('main');
@@ -30,6 +31,7 @@ let stripeTest, stripeAttempt;
 let toastTimer, requestKey, submitting = false, preview = document.documentElement.dataset.preview==='true';
 function defaultFilters() { return { text:'', group:'Todos', brand:'', sort:'selection' }; }
 function href(product) { return '/perfume/' + encodeURIComponent(product.id); }
+const impressions=createImpressions({tr,t,html});
 const scentGuide=createScentGuide({products:()=>products,t,tr,html,art,href,main,render,radar});
 function activeCategory() {
   const slug = location.pathname.split('/')[1];
@@ -202,6 +204,7 @@ function profileMarkup(p) {
       <div class="profile-panel"><h3>${t('Como ler')}</h3><p class="muted">${html(t(d.label ?? 'Notas selecionadas da ficha da marca.'))} ${t('Os gráficos mostram a leitura editorial de intensidade e textura em uma escala de 0 a 100.')}</p>
       ${d.url ? `<p class="source-line"><a href="${html(d.url)}" target="_blank" rel="noopener noreferrer">${t('Consultar fonte das notas ↗')}</a></p>` : ''}</div>
     </div>
+    ${impressions.markup(p)}
   </section>`;
 }
 function product(p) {
@@ -502,7 +505,7 @@ document.addEventListener('click',event=>{
     }
     return;
   }
-  if(scentGuide.handleClick(button)) return;
+  if(impressions.handleClick(button)||scentGuide.handleClick(button)) return;
   if(button.hasAttribute('data-theme-toggle')) setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
   else if(button.dataset.lang) setLanguage(button.dataset.lang);
   else if(button.hasAttribute('data-retry')) location.reload();

@@ -68,7 +68,7 @@ Os preços da Best of Perfumary são definidos em `data/prices.json`, em centavo
 - As 80 fichas de decantes e as 20 de nicho têm fotos do frasco correspondente. A amostra do decante vai em atomizador separado. Os 10 dupes brasileiros usam imagens identificadas como editoriais.
 - `data/expanded-decants.json` contém as 40 adições, suas fontes e seus perfis olfativos.
 - `data/expanded-niche.json` contém as 10 fragrâncias de nicho que também aparecem como decantes, com fontes e notas.
-- As 160 fichas têm pirâmide, fonte e gráficos de acordes. Nas inspirações em que se usa a pirâmide de referência, a ficha identifica o perfume que serviu de base. Os testes exigem as três camadas e os oito acordes para todas as fichas.
+- As 160 fichas têm pirâmide, fonte, gráficos de acordes, pontos fortes e pontos de atenção. Os pontos são leituras editoriais do perfil e os votos ficam no navegador. Nas inspirações em que se usa a pirâmide de referência, a ficha identifica o perfume que serviu de base. Os testes exigem as três camadas e os oito acordes para todas as fichas.
 - O filme `public/assets/promise-web.mp4` tem 20 segundos, vídeo vertical em 1080p, som em português brasileiro e opções de legendas em português e inglês. A mídia é solicitada somente quando o visitante abre o player.
 
 ## Prévia e auditoria

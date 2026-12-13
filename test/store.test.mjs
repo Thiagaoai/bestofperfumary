@@ -7,6 +7,7 @@ import { once } from 'node:events';
 import { request } from 'node:http';
 import { test } from 'node:test';
 import { translate, translateFamily } from '../public/i18n.js';
+import { fragranceImpressions } from '../public/fragrance-impressions.js';
 
 async function start(t, preview, stripeMode = 'off') {
   const directory=await mkdtemp(join(tmpdir(),'bop-test-'));
@@ -112,8 +113,16 @@ test('catalog, every product route, media, translations and preview separation',
       assert.ok(Number.isFinite(score)&&score>=0&&score<=100,`${p.id}: invalid ${axis}`);
     }
     if(p.brand==='Yusuf Bhai'&&p.reference&&!p.video)assert.ok(p.profile.referenceName,p.id);
+    for(const lang of ['pt','en']){
+      const observations=fragranceImpressions(p.profile,(pt,en)=>lang==='pt'?pt:en,note=>translate(lang,note));
+      const points=[...observations.strengths,...observations.cautions];
+      assert.equal(observations.strengths.length,5,p.id);
+      assert.equal(observations.cautions.length,5,p.id);
+      assert.equal(new Set(points.map(([key])=>key)).size,10,p.id);
+      assert.ok(points.every(([,text])=>text.length>20&&!/undefined|null/.test(text)),p.id);
+    }
   }
-  for(const route of ['/','/decantes','/dupes','/nichos','/perfil-olfativo','/perfil-olfativo/yb-promise','/faq','/privacidade','/termos','/scent-guide.js','/store-policies.js','/favicon.ico','/preferences.js','/i18n.js','/fonts.css','/assets/promise-en.vtt','/assets/promise-pt.vtt']){
+  for(const route of ['/','/decantes','/dupes','/nichos','/perfil-olfativo','/perfil-olfativo/yb-promise','/faq','/privacidade','/termos','/scent-guide.js','/fragrance-impressions.js','/store-policies.js','/favicon.ico','/preferences.js','/i18n.js','/fonts.css','/assets/promise-en.vtt','/assets/promise-pt.vtt']){
     assert.equal((await get(route,{method:'HEAD'})).status,200,route);
   }
   const initial=await get('/assets/hero.webp',{method:'HEAD'});

@@ -29,7 +29,7 @@ const mime = {
   '.webp':'image/webp', '.png':'image/png', '.ico':'image/x-icon',
   '.woff2':'font/woff2', '.mp4':'video/mp4',
 };
-const publicFiles = new Set(['/fonts.css','/style.css','/store.js','/scent-guide.js','/store-policies.js','/i18n.js','/preferences.js','/favicon.ico']);
+const publicFiles = new Set(['/fonts.css','/style.css','/store.js','/scent-guide.js','/fragrance-impressions.js','/store-policies.js','/i18n.js','/preferences.js','/favicon.ico']);
 const lookup = db?.prepare('SELECT id, payload FROM requests WHERE request_key = ?');
 const insert = db?.prepare('INSERT INTO requests (id, request_key, created_at, payload) VALUES (?, ?, ?, ?) ON CONFLICT(request_key) DO NOTHING');
 const ordersPerMinute = 25;
