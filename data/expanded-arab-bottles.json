@@ -1,0 +1,244 @@
+[
+  {
+    "slug": "afnan-supremacy-collectors-edition",
+    "name": "Supremacy Collector's Edition",
+    "brand": "Afnan",
+    "family": "Frutado · amadeirado",
+    "url": "https://us.afnan.com/products/supremacy-collectors-edition",
+    "concentration": "Eau de Parfum",
+    "top": [
+      "Abacaxi",
+      "Bergamota",
+      "Maçã",
+      "Flores brancas"
+    ],
+    "heart": [
+      "Flor de laranjeira",
+      "Bétula",
+      "Âmbar"
+    ],
+    "base": [
+      "Musgo de carvalho",
+      "Almíscar",
+      "Âmbar-cinzento"
+    ],
+    "strengths": {
+      "woody": 78,
+      "amber": 70,
+      "floral": 55,
+      "spice": 22,
+      "fruit": 87,
+      "velvet": 49,
+      "citrus": 66,
+      "sweet": 44
+    },
+    "comparison": {
+      "name": "Absolu Aventus · Creed",
+      "url": "https://creedboutique.com/products/absolu-aventus"
+    }
+  },
+  {
+    "slug": "maison-asrar-vanguard",
+    "name": "Vanguard",
+    "brand": "Maison Asrar",
+    "family": "Amadeirado · couro",
+    "url": "https://maisonasrar.com/products/vanguard",
+    "concentration": "Eau de Parfum",
+    "top": [
+      "Maçã",
+      "Bergamota",
+      "Abacaxi",
+      "Toranja",
+      "Pimenta-rosa"
+    ],
+    "heart": [
+      "Cravo-flor",
+      "Gengibre",
+      "Cardamomo"
+    ],
+    "base": [
+      "Couro",
+      "Âmbar-cinzento",
+      "Madeiras"
+    ],
+    "strengths": {
+      "woody": 86,
+      "amber": 61,
+      "floral": 32,
+      "spice": 74,
+      "fruit": 78,
+      "velvet": 42,
+      "citrus": 75,
+      "sweet": 35
+    }
+  },
+  {
+    "slug": "maison-asrar-legacy",
+    "name": "Legacy",
+    "brand": "Maison Asrar",
+    "family": "Cítrico · ambarado",
+    "url": "https://maisonasrar.com/products/legacy",
+    "concentration": "Eau de Parfum",
+    "top": [
+      "Gengibre",
+      "Pera",
+      "Bergamota"
+    ],
+    "heart": [
+      "Flor de laranjeira",
+      "Jasmim",
+      "Notas amadeiradas"
+    ],
+    "base": [
+      "Almíscar",
+      "Baunilha",
+      "Âmbar"
+    ],
+    "strengths": {
+      "woody": 57,
+      "amber": 75,
+      "floral": 63,
+      "spice": 54,
+      "fruit": 56,
+      "velvet": 70,
+      "citrus": 72,
+      "sweet": 59
+    }
+  },
+  {
+    "slug": "maison-asrar-vanilla-voyage",
+    "name": "Vanilla Voyage",
+    "brand": "Maison Asrar",
+    "family": "Doce · ambarado",
+    "url": "https://maisonasrar.com/products/vanilla-voyage-eau-de-parfum",
+    "concentration": "Eau de Parfum",
+    "top": [
+      "Caramelo",
+      "Acorde amanteigado"
+    ],
+    "heart": [
+      "Jasmim",
+      "Fava tonka",
+      "Mel"
+    ],
+    "base": [
+      "Baunilha",
+      "Almíscar",
+      "Âmbar"
+    ],
+    "strengths": {
+      "woody": 20,
+      "amber": 71,
+      "floral": 35,
+      "spice": 18,
+      "fruit": 12,
+      "velvet": 90,
+      "citrus": 5,
+      "sweet": 97
+    }
+  },
+  {
+    "slug": "arabiyat-prestige-marwa",
+    "name": "Marwa",
+    "brand": "Arabiyat Prestige",
+    "family": "Cítrico · aromático",
+    "url": "https://myperfumes.ae/products/arabiyat-prestige-marwa-edp-unisex",
+    "concentration": "Eau de Parfum",
+    "top": [
+      "Bergamota",
+      "Petitgrain",
+      "Gengibre"
+    ],
+    "heart": [
+      "Gerânio",
+      "Chá preto",
+      "Incenso"
+    ],
+    "base": [
+      "Madeira de guaiaco",
+      "Ambroxan",
+      "Almíscar"
+    ],
+    "strengths": {
+      "woody": 64,
+      "amber": 58,
+      "floral": 32,
+      "spice": 52,
+      "fruit": 14,
+      "velvet": 43,
+      "citrus": 90,
+      "sweet": 18
+    }
+  },
+  {
+    "slug": "arabiyat-prestige-mahd-al-dhahab",
+    "name": "Mahd Al Dhahab",
+    "brand": "Arabiyat Prestige",
+    "family": "Ambarado · amadeirado",
+    "url": "https://myperfumes.ae/products/arabiyat-prestige-mahd-al-dhahab-edp-unisex",
+    "concentration": "Eau de Parfum",
+    "top": [
+      "Toranja",
+      "Bergamota",
+      "Frutas vermelhas",
+      "Bagas de zimbro"
+    ],
+    "heart": [
+      "Sálvia esclareia",
+      "Cipreste",
+      "Gengibre"
+    ],
+    "base": [
+      "Sândalo",
+      "Patchouli",
+      "Baunilha",
+      "Âmbar"
+    ],
+    "strengths": {
+      "woody": 80,
+      "amber": 85,
+      "floral": 20,
+      "spice": 58,
+      "fruit": 63,
+      "velvet": 73,
+      "citrus": 68,
+      "sweet": 60
+    }
+  },
+  {
+    "slug": "arabiyat-prestige-al-noor",
+    "name": "Al Noor",
+    "brand": "Arabiyat Prestige",
+    "family": "Especiado · couro",
+    "url": "https://myperfumes.ae/products/arabiyat-prestige-al-noor-edp-unisex",
+    "concentration": "Eau de Parfum",
+    "top": [
+      "Cardamomo",
+      "Açafrão",
+      "Noz-moscada"
+    ],
+    "heart": [
+      "Íris",
+      "Vetiver",
+      "Esteva",
+      "Lábdano",
+      "Figo"
+    ],
+    "base": [
+      "Baunilha",
+      "Fava tonka",
+      "Patchouli",
+      "Couro"
+    ],
+    "strengths": {
+      "woody": 72,
+      "amber": 79,
+      "floral": 54,
+      "spice": 88,
+      "fruit": 32,
+      "velvet": 74,
+      "citrus": 8,
+      "sweet": 59
+    }
+  }
+]

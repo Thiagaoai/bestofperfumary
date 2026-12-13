@@ -15,8 +15,8 @@ O navegador foi operado pelo Orca CLI porque a superfície integrada estava indi
 
 ## Catálogo e navegação
 
-- 133 fichas verificadas por HTTP, com 80 decantes, 33 dupes e 20 nichos. Todas as fichas de decantes e nichos mostram fotos dos frascos correspondentes. Os 21 dupes Yusuf Bhai usam a foto do frasco padrão oficial. Os 10 dupes Thera têm imagens editoriais identificadas. Hawas for Him e Spectre Ghost aparecem no filtro Árabes com fotos próprias.
-- As 133 fichas têm fonte, pirâmide com saída, coração e fundo, oito barras de acordes e roda olfativa. O gráfico representa leitura editorial. As fichas com notas do perfume de referência exibem o nome desse perfume e a atribuição da pirâmide.
+- 160 fichas verificadas por HTTP, com 80 decantes, 60 dupes e 20 nichos. Todas as fichas de decantes e nichos mostram fotos dos frascos correspondentes. Os 21 dupes Yusuf Bhai usam a foto do frasco padrão oficial. Os 10 dupes Thera têm imagens editoriais identificadas. Os 29 perfumes do filtro Árabes têm fotos dos frascos correspondentes.
+- As fichas têm fonte, pirâmide com saída, coração e fundo, oito barras de acordes e roda olfativa. O gráfico representa leitura editorial. As fichas com notas do perfume de referência exibem o nome desse perfume e a atribuição da pirâmide.
 - A expansão anterior incluiu 40 decantes, cinco fichas por marca, e teve os filtros testados em português e inglês. A nova seleção adicionou 10 nichos e os 10 decantes correspondentes. Foram verificados os vínculos entre formatos, os filtros das cinco casas, as fotos, as pirâmides e uma sacola com um decante e um frasco sob encomenda. Todas as fichas de nicho exibem o aviso de encomenda no catálogo, no produto e na sacola.
 - Controles exercitados no navegador: logo, links do cabeçalho e do rodapé, chamadas da home, abas, filtros, ordenação, busca local e geral, atalhos de teclado, troca de idioma e tema, e retorno do estado de ficha inexistente. Uma falha temporária induzida no catálogo confirmou que a troca de idioma traduz a tela de erro e que o botão de tentar novamente recupera a página.
 - Sacola exercitada com os cinco formatos, persistência, aumento e redução de quantidade, remoção, adição por ficha e por cartão, simulação pública e retorno à coleção. A opção Travel size está no catálogo com o volume pendente de confirmação.
@@ -70,6 +70,10 @@ A suíte automatizada cobre origem, limites de corpo e frequência, SKU e volume
 | Alta | Isolamento da vitrine | O perfil de deploy sempre usa demonstração. A cotação e o Stripe permanecem locais. O teste HTTP verifica o isolamento de rotas internas, arquivos de configuração e bancos. |
 | Alta | Exposição e cadeia de build | O Git e o Docker excluem segredos, bancos e dependências locais. A imagem usa dependências com lockfile, base identificada por digest e processo sem root. O Compose usa sistema de arquivos raiz somente leitura e remove capabilities. |
 | Alta | Implantação e recuperação | Healthcheck, encerramento controlado, smoke test e pipeline de verificação incluídos. A configuração do domínio, HTTPS e rollback no servidor estão descritos em [DOKPLOY.md](DOKPLOY.md). |
-| Média | Loja, acessibilidade e mídia | A suíte percorre as 133 fichas. A auditoria anterior cobre WebKit e Chromium em celular, tablet e desktop. A verificação do contêiner inclui navegação, FAQ, privacidade, cache e streaming parcial do MP4. |
+| Média | Loja, acessibilidade e mídia | A suíte percorre as 160 fichas. A auditoria anterior cobre WebKit e Chromium em celular, tablet e desktop. A verificação do contêiner inclui navegação, FAQ, privacidade, cache e streaming parcial do MP4. |
 | Alta antes de vender | Pagamento, estoque e mercados | Executar o Sandbox com a conta verificada da empresa, definir estoque e preços, validar expedição e confirmar as regras comerciais antes de abrir pedidos. Ver [STRIPE.md](STRIPE.md) e [COMPLIANCE.md](COMPLIANCE.md). |
 | Média após instalar | Operação contínua | Confirmar o certificado e o teste externo no domínio real. Revisar alertas de disponibilidade, logs sem dados pessoais e atualizações periódicas do SDK e da imagem. |
+
+## Expansão dos frascos árabes
+
+A suíte confere os cinco formatos de decante e o formato de frasco inteiro, os links entre os 20 pares de formatos, a ficha oficial e a comparação editorial do Collector’s Edition e as fotos, notas e acordes de cada perfume.

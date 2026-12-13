@@ -13,7 +13,7 @@ O servidor local registra solicitações em `data/orders.sqlite`. Consulte-as co
 | Aba | Seleção |
 |---|---|
 | Decantes | 20 fragrâncias da votação Fragrantica 2025, 10 da Yusuf Bhai, 40 da expansão anterior e 10 da seleção de nicho. Formatos de 1, 2, 5 e 10 ml e Travel size. |
-| Dupes | 20 inspirações Yusuf Bhai, sendo 17 da vitrine Best Sellers e três do catálogo da casa, mais o Promise da campanha. Dez inspirações brasileiras da Thera e dois frascos árabes, Hawas for Him da Rasasi e Spectre Ghost da French Avenue. |
+| Dupes | 20 inspirações Yusuf Bhai, sendo 17 da vitrine Best Sellers e três do catálogo da casa, mais o Promise da campanha. Dez inspirações brasileiras da Thera e 29 frascos árabes, incluindo Supremacy Collector’s Edition da Afnan, Hawas for Him, Spectre Ghost, Maison Asrar e Arabiyat Prestige. |
 | Nichos | 10 fragrâncias da votação da Fragrantica de 2025 e 10 da seleção editorial de cinco casas. Todos os frascos são sob encomenda. |
 
 A Fragrantica publica votos. A vitrine da Yusuf Bhai identifica a seleção Best Sellers e a Thera identifica os produtos de sua seleção de revenda. O site usa esses recortes como origem da seleção e exibe links nas fichas. Designer é usado para a perfumaria de casas de moda ou beleza, em distinção à curadoria de nicho.
@@ -32,6 +32,10 @@ A Fragrantica publica votos. A vitrine da Yusuf Bhai identifica a seleção Best
 | Importados | Mykonos | Reflection, Aphrodite, Royal Ispahan, California, Utopia, todos Extrait de Parfum |
 
 As 40 adições são distintas das fichas que já existiam. A seleção foi feita para o catálogo da loja. As fontes das fotos e das notas aparecem nas fichas. Os gráficos de intensidade representam curadoria editorial. A Mykonos é uma casa indonésia.
+
+## Frascos árabes
+
+Em **Dupes → Árabes**, Lattafa, Afnan, Armaf e Orientica têm frascos inteiros para os 20 perfumes disponíveis em decantes, com links entre os formatos. A seleção inclui também o Supremacy Collector’s Edition da Afnan, Vanguard, Legacy e Vanilla Voyage da Maison Asrar e Marwa, Mahd Al Dhahab e Al Noor da Arabiyat Prestige. As fichas mostram fotos das edições e notas publicadas pelas casas. Absolu Aventus aparece apenas como comparação editorial na ficha do Collector’s Edition.
 
 ## Seleção de nicho
 
@@ -64,7 +68,7 @@ Os preços da Best of Perfumary são definidos em `data/prices.json`, em centavo
 - As 80 fichas de decantes e as 20 de nicho têm fotos do frasco correspondente. A amostra do decante vai em atomizador separado. Os 10 dupes brasileiros usam imagens identificadas como editoriais.
 - `data/expanded-decants.json` contém as 40 adições, suas fontes e seus perfis olfativos.
 - `data/expanded-niche.json` contém as 10 fragrâncias de nicho que também aparecem como decantes, com fontes e notas.
-- As 133 fichas têm pirâmide, fonte e gráficos de acordes. Nas inspirações em que se usa a pirâmide de referência, a ficha identifica o perfume que serviu de base. Os testes exigem as três camadas e os oito acordes para todas as fichas.
+- As 160 fichas têm pirâmide, fonte e gráficos de acordes. Nas inspirações em que se usa a pirâmide de referência, a ficha identifica o perfume que serviu de base. Os testes exigem as três camadas e os oito acordes para todas as fichas.
 - O filme `public/assets/promise-web.mp4` tem 20 segundos, vídeo vertical em 1080p, som em português brasileiro e opções de legendas em português e inglês. A mídia é solicitada somente quando o visitante abre o player.
 
 ## Prévia e auditoria

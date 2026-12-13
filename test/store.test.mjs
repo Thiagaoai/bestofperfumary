@@ -42,11 +42,11 @@ test('catalog, every product route, media, translations and preview separation',
   const {products,preview,stripeTest}=await response.json();
   assert.equal(preview,true);
   assert.equal(stripeTest,undefined);
-  assert.equal(products.length,133);
+  assert.equal(products.length,160);
   assert.equal(new Set(products.map(p=>p.id)).size,products.length);
   const ids=products.filter(p=>p.category==='decantes');
   assert.equal(ids.length,80);
-  const added=ids.filter(p=>p.source.name==='Ficha oficial da marca'&&!p.counterpartId);
+  const added=ids.filter(p=>p.source.name==='Ficha oficial da marca'&&p.group!=='Nicho');
   assert.equal(added.length,40);
   for(const [brand,group] of Object.entries({Dior:'Designer',Chanel:'Designer',Armani:'Designer',Lattafa:'Árabes',Afnan:'Árabes',Armaf:'Árabes',Orientica:'Árabes',Mykonos:'Importados'})){
     const range=added.filter(p=>p.brand===brand);
@@ -60,8 +60,25 @@ test('catalog, every product route, media, translations and preview separation',
   assert.equal(products.filter(p=>p.brand==='Yusuf Bhai'&&p.category==='dupes').length,21);
   assert.equal(products.filter(p=>p.brand==='Yusuf Bhai'&&p.category==='decantes').length,10);
   const arabBottles=products.filter(p=>p.category==='dupes'&&p.group==='Árabes');
-  assert.deepEqual(arabBottles.map(p=>p.id),['rasasi-hawas-for-him','french-avenue-spectre-ghost']);
-  assert.ok(arabBottles.every(p=>p.image&&p.concentration==='Eau de Parfum'&&p.variants[0].id==='bottle'));
+  assert.equal(arabBottles.length,29);
+  assert.ok(arabBottles.every(p=>p.image && !p.orderOnly && p.variants.length===1 && p.variants[0].id==='bottle'));
+  for (const id of ['rasasi-hawas-for-him','french-avenue-spectre-ghost']) {
+    assert.equal(arabBottles.find(p=>p.id===id)?.concentration,'Eau de Parfum');
+  }
+  for (const decant of added.filter(p=>p.group==='Árabes')) {
+    const bottle=arabBottles.find(p=>p.id===decant.counterpartId);
+    assert.equal(bottle?.counterpartId,decant.id);
+    assert.equal(bottle.image,decant.image);
+    assert.deepEqual(bottle.profile,decant.profile);
+  }
+  const collector = arabBottles.find(p=>p.id==='afnan-supremacy-collectors-edition');
+  assert.equal(collector?.brand,'Afnan');
+  assert.equal(collector.comparison.name,'Absolu Aventus · Creed');
+  assert.equal(collector.reference,undefined);
+  assert.equal(collector.profile.referenceName,undefined);
+  assert.deepEqual(collector.profile.top,['Abacaxi','Bergamota','Maçã','Flores brancas']);
+  assert.equal(arabBottles.filter(p=>p.brand==='Maison Asrar').length,3);
+  assert.equal(arabBottles.filter(p=>p.brand==='Arabiyat Prestige').length,3);
   const niche=products.filter(p=>p.category==='nichos');
   assert.equal(niche.length,20);
   assert.ok(niche.every(p=>p.orderOnly&&p.variants.length===1&&p.variants[0].id==='bottle'));

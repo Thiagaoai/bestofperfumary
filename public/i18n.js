@@ -12,7 +12,7 @@ const english = {
   'Explore as interpretações da Yusuf Bhai, os perfumes brasileiros da Thera e a seleção árabe em frasco.':'Explore interpretations by Yusuf Bhai, Brazilian fragrances by Thera, and our selection of full bottles from Arab perfume houses.',
   'Frascos sob encomenda':'Full bottles by special order',
   'Perfumaria de nicho das nossas casas selecionadas e da votação da Fragrantica. Todos os frascos são sob encomenda.':'Niche perfumery from our curated houses and the Fragrantica community vote. All full bottles are available by special order.',
-  'Sob encomenda':'Special order','Ver frasco sob encomenda':'View full bottle by special order',
+  'Sob encomenda':'Special order','Ver frasco sob encomenda':'View full bottle by special order','Ver frasco':'View full bottle',
   'Confirme preço e prazo ao enviar a solicitação.':'Request confirmation of price and lead time before ordering.',
   'Encontre sua':'Find your','assinatura.':'signature.',
   'Decantes para descobrir, interpretações para explorar e perfumes de nicho para guardar na memória.':'Discover a scent by the sample, explore inspired fragrances and find niche perfumes worth remembering.',
@@ -96,6 +96,8 @@ const english = {
   'Remover':'Remove','Abrir sacola':'Open bag',
 };
 const notes = {
+  'Cravo-flor':'Carnation','Acorde amanteigado':'Buttery accord','Petitgrain':'Petitgrain',
+  'Bagas de zimbro':'Juniper berries','Esteva':'Cistus','Couro':'Leather',
   'Maçã':'Apple','Pimenta-rosa':'Pink pepper','Alecrim':'Rosemary','Rosa turca':'Turkish rose',
   'Rosa búlgara':'Bulgarian rose','Cravo':'Clove','Patchouli':'Patchouli','Ambroxan':'Ambroxan',
   'Lábdano':'Labdanum','Cipriol':'Cypriol','Pera':'Pear','Bergamota':'Bergamot',

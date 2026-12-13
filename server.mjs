@@ -41,7 +41,7 @@ function prepare(body, type, brotliQuality=5) {
   const tags=Object.fromEntries(Object.entries(variants).map(([encoding,data])=>[encoding,etagFor(data,encoding)]));
   return { ...variants, tags, type };
 }
-const catalog = prepare(JSON.stringify({products,sources,preview,...(stripe ? {stripeTest:stripe.itemsForSale} : {})}), 'application/json; charset=utf-8',7);
+const catalog = prepare(JSON.stringify({products,sources,preview,...(stripe ? {stripeTest:stripe.itemsForSale} : {})}), 'application/json; charset=utf-8',11);
 const textFiles = new Map();
 const heroPreloads = [
   '<link rel="preload" as="image" href="/assets/hero-mobile.webp" media="(width <= 480px)">',

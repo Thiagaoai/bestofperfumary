@@ -37,7 +37,7 @@ function activeCategory() {
 function keyFor(productId, variant) { return productId + ':' + variant; }
 function searchMatches(p, text) {
   const notes = [...(p.profile?.top??[]),...(p.profile?.heart??[]),...(p.profile?.base??[])];
-  return normalize([p.name,p.brand,p.group,t(p.group),p.reference,p.family,family(p.family),...notes,...notes.map(t)].join(' ')).includes(normalize(text));
+  return normalize([p.name,p.brand,p.group,t(p.group),p.reference,p.comparison?.name,p.family,family(p.family),...notes,...notes.map(t)].join(' ')).includes(normalize(text));
 }
 function closeMarkup() { return `<button type="button" class="close-button" data-close aria-label="${t('Fechar')}">×</button>`; }
 
@@ -109,7 +109,7 @@ function home() {
 function catalog(category) {
   const c=collection[category], entries=products.filter(p=>p.category===category);
   const groups=['Todos', ...(category==='dupes'?['Yusuf Bhai']:[]), ...new Set(entries.map(p=>p.group))];
-  const brands=category!=='dupes' ? [...new Set(entries.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,locale())) : [];
+  const brands=[...new Set(entries.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,locale()));
   return `<section class="catalog-banner"><div class="wrap">
     <p class="kicker">Best of Perfumary</p><h1>${t(c.title)}</h1><p>${t(c.description)}</p>
   </div></section>
@@ -183,6 +183,7 @@ function product(p) {
       <div class="product-copy"><p class="brand-label">${html(p.brand)}</p>
         <h1>${html(p.name)}</h1>
         ${p.reference ? `<p>${tr('Inspirado em','Inspired by')} ${html(p.reference)}.</p>` : ''}
+        ${p.comparison ? `<p class="availability">${tr('Comparação olfativa editorial','Editorial scent comparison')} · <a class="inline-link" href="${html(p.comparison.url)}" target="_blank" rel="noopener noreferrer">${html(p.comparison.name)}</a></p>` : ''}
         ${p.concentration||p.family ? `<p>${[p.concentration,p.family?family(p.family):null].filter(Boolean).map(html).join(' · ')}</p>` : ''}
         ${p.communityPosition ? `<p>#${p.communityPosition} · ${tr('votação de nicho de 2025','2025 niche community vote')}</p>` : ''}
         ${p.category==='decantes' ? `<p class="availability">${tr('O decante é uma amostra em atomizador separado.','A decant is a sample in a separate atomizer.')}</p>` : ''}
@@ -190,7 +191,7 @@ function product(p) {
         <p class="price" id="variant-price">${price(p.variants[0].priceCents)}</p>
         <fieldset><legend>${t('Formato')}</legend>${p.variants.map((v,i)=>`<label class="variant-control"><input type="radio" name="variant" value="${html(v.id)}" ${i ? '' : 'checked'}>${html(t(v.label))}</label>`).join('')}</fieldset>
         <div class="actions"><button class="button gold" type="button" data-add="${html(p.id)}" data-detail>${t('Adicionar à sacola')}</button>${p.video?`<button type="button" class="button" data-video="${html(p.id)}">${t('Ver o filme')}</button>`:''}
-        ${p.counterpartId?`<a class="button" href="/perfume/${html(p.counterpartId)}" data-route>${t(p.orderOnly?'Ver decantes':'Ver frasco sob encomenda')}</a>`:''}</div>
+        ${p.counterpartId?`<a class="button" href="/perfume/${html(p.counterpartId)}" data-route>${p.category==='decantes' ? t(p.group==='Nicho'?'Ver frasco sob encomenda':'Ver frasco') : t('Ver decantes')}</a>`:''}</div>
         <p class="source-line"><a href="${html(p.source.url)}" target="_blank" rel="noopener noreferrer">${html(t(p.source.name))} ↗</a>
         ${p.imageSource ? ` · <a href="${html(p.imageSource)}" target="_blank" rel="noopener noreferrer">${tr('Fonte da foto','Photo source')} ↗</a>` : ''}</p>
         ${p.reference ? `<p class="availability">${t('As marcas de referência são citadas para comparação olfativa. A casa do produto está indicada acima.')}</p>` : ''}

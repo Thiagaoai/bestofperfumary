@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { verifiedNotes } from './verified-notes.mjs';
 
 const expandedDecants = JSON.parse(readFileSync(new URL('./expanded-decants.json', import.meta.url), 'utf8'));
+const expandedArabBottles = JSON.parse(readFileSync(new URL('./expanded-arab-bottles.json', import.meta.url), 'utf8'));
 const expandedNiche = JSON.parse(readFileSync(new URL('./expanded-niche.json', import.meta.url), 'utf8'));
 
 export const sources = {
@@ -235,6 +236,7 @@ const ybDecants = ['yb-promise','yb-imagination','yb-sauvage','yb-baccarat','yb-
 const addedDecants = expandedDecants.map(({slug,name,brand,group,family,url,imageSource})=>entry({
   slug,name,brand,group,family,category:'decantes',image:`/assets/${slug}.webp`,imageSource,imageContain:true,
   source:{ name:'Ficha oficial da marca',url },
+  counterpartId:group==='Árabes' ? `frasco-${slug}` : undefined,
 }));
 
 const arabBottles = [
@@ -243,6 +245,20 @@ const arabBottles = [
 ].map(([slug,name,brand,family])=>entry({
   slug,name,brand,family,category:'dupes',group:'Árabes',concentration:'Eau de Parfum',
   source:{name:'Ficha oficial da marca',url:profiles[slug].url},
+}));
+
+const newArabBottles = expandedArabBottles.map(({slug,name,brand,family,url,concentration,comparison,top,heart,base,strengths})=>entry({
+  slug,name,brand,family,concentration,comparison,category:'dupes',group:'Árabes',
+  image:`/assets/${slug}.webp`,imageSource:url,imageContain:true,
+  source:{name:'Ficha oficial da marca',url},
+  profile:{top,heart,base,strengths,url,label:noteLabels.brand},
+}));
+
+const pairedArabBottles = addedDecants.filter(p=>p.group==='Árabes').map(decant=>entry({
+  slug:decant.counterpartId,
+  name:decant.name,brand:decant.brand,family:decant.family,group:decant.group,category:'dupes',
+  image:decant.image,imageSource:decant.imageSource,imageContain:decant.imageContain,
+  source:decant.source,profile:decant.profile,counterpartId:decant.id,
 }));
 
 function nicheSelection(category) {
@@ -262,7 +278,9 @@ export const products = [
   ...nicheSelection('decantes'),
   ...yb.map(row=>makeYb(row,'dupes')),
   ...brasil.map((name,i)=>entry({slug:`thera-${i+1}`,name,brand:'Thera Cosméticos',group:'Brasil',category:'dupes',source:'thera'})),
+  ...newArabBottles,
   ...arabBottles,
+  ...pairedArabBottles,
   ...nicheSelection('nichos'),
   ...niche.map(([slug,name,brand,family],i)=>entry({slug,name,brand,group:'Nicho',family,category:'nichos',source:'niche',communityPosition:i+1})),
 ];
