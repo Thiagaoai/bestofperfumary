@@ -398,7 +398,7 @@ async function startStripeTest(button) {
     const result=await response.json();
     if (response.ok) {
       const url=new URL(result.url);
-      if(url.origin!=='https://checkout.stripe.com' || !url.pathname.startsWith('/c/pay/cs_test_')) throw Error();
+      if(url.origin!=='https://checkout.stripe.com' || !/^\/[a-z]\/pay\/cs_test_/.test(url.pathname)) throw Error();
       location.assign(url.href);
       return;
     }

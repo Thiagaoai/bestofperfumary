@@ -16,7 +16,7 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
 ## Alta: antes de vender
 
 - [x] **Preços.** O cadastro de preços por formato passou para `/admin`. Preencher no painel os formatos que ainda aparecem como "Sob consulta".
-- [x] **Um só lugar para preços** (13/12/2026). A vitrine e o teste da Stripe usam os preços do banco, editados em `/admin`. O teste aceita cartão e Pix pela conta Dockplusai (EUA); veja a decisão em `docs/ECOMMERCE.md`.
+- [x] **Um só lugar para preços** (13/12/2026). A vitrine e o teste da Stripe usam os preços do banco, editados em `/admin`. O teste usa a conta Dockplusai (EUA): o cartão foi validado de ponta a ponta em 13/12/2026, e o Pix depende de ativá-lo no sandbox; veja a decisão em `docs/ECOMMERCE.md`.
 - [ ] **Roteiro do e-commerce.** Acompanhar as fases 2 (checkout e frete), 3 (operação e nota fiscal) e 4 (produção), além das decisões em aberto. [Roteiro do e-commerce](docs/ECOMMERCE.md)
 - [ ] **Compliance.** Itens de `COMPLIANCE.md`: fracionamento de decantes na Anvisa, uso das marcas nos "Inspirado em", direitos das fotos tiradas dos sites das marcas e LGPD.
 - [ ] **Stripe ponta a ponta.** Seguir `STRIPE.md` com a conta verificada da empresa.

@@ -110,7 +110,6 @@ export function createStripeCheckout({stripe, webhookSecret, databasePath, catal
         await stripe.checkout.sessions.create({
           mode:'payment',
           locale:order.locale === 'pt' ? 'pt-BR' : 'en',
-          payment_method_types:['card','pix'],
           currency,
           adaptive_pricing:{enabled:false},
           expires_at:order.expires_at,
@@ -197,7 +196,7 @@ function validCheckoutUrl(value, id) {
   try {
     const url = new URL(value);
     return url.origin === 'https://checkout.stripe.com' && !url.username && !url.password &&
-      url.pathname === '/c/pay/' + id;
+      /^\/[a-z]\/pay\/[^/]+$/.test(url.pathname) && url.pathname.endsWith('/' + id); // Stripe uses /c/pay/ and /g/pay/
   } catch {
     return false;
   }

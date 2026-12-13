@@ -37,7 +37,7 @@ async function fixture(t) {
         const session = {
           object:'checkout.session',id,livemode:false,mode:body.mode,client_reference_id:body.client_reference_id,
           amount_subtotal:amount,amount_total:amount,currency:body.currency,status:'open',payment_status:'unpaid',
-          url:'https://checkout.stripe.com/c/pay/'+id,
+          url:'https://checkout.stripe.com/g/pay/'+id,
         };
         sessions.set(id,session);
         return controls.changeResponse?.(session) ?? session;
@@ -87,7 +87,7 @@ test('Stripe sandbox validates basket, origin, session response, rate, and keeps
   const [{body}] = [...f.calls.values()];
   assert.equal(body.locale,'pt-BR');
   assert.equal(body.currency,'brl');
-  assert.deepEqual(body.payment_method_types,['card','pix']);
+  assert.equal(body.payment_method_types,undefined); // methods come from the Dashboard (card, Pix, boleto)
   assert.equal(body.line_items[0].price_data.unit_amount,1900);
   assert.equal(body.line_items[0].quantity,2);
   assert.equal(body.shipping_address_collection,undefined);
@@ -97,6 +97,8 @@ test('Stripe sandbox validates basket, origin, session response, rate, and keeps
   assert.equal((await f.create({...input,lang:'en'})).status,200);
   assert.equal((await f.create({...input,items:[{...item,quantity:1}]})).status,409);
   f.controls.changeResponse = session => ({...session,url:'https://checkout.stripe.com.example.com/c/pay/'+session.id});
+  assert.equal((await f.create({...input,attempt:randomUUID()})).status,502);
+  f.controls.changeResponse = session => ({...session,url:'https://checkout.stripe.com/c/pay/cs_test_other'});
   assert.equal((await f.create({...input,attempt:randomUUID()})).status,502);
   for (let index=0;index<6;index++) await f.create({...input,items:[]});
   const limited = await f.create({...input,attempt:randomUUID()});
