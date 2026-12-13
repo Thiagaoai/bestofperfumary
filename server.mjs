@@ -26,6 +26,7 @@ process.umask(0o077);
 const storeFile = process.env.BOP_STORE_DB_FILE ?? fileURLToPath(new URL('./data/store.sqlite', import.meta.url));
 const uploadDir = process.env.BOP_UPLOAD_DIR ?? fileURLToPath(new URL('./data/uploads', import.meta.url));
 mkdirSync(uploadDir, { recursive: true });
+const uploadRoot = realpathSync(uploadDir);
 const store = openStore(storeFile, { seed: products });
 const stripe = !preview && process.env.BOP_STRIPE_MODE && process.env.BOP_STRIPE_MODE !== 'off'
   ? (await import('./stripe-checkout.mjs')).stripeSandbox(process.env, store.catalog()) : null;
@@ -34,12 +35,12 @@ const publicDir = realpathSync(fileURLToPath(new URL('./public', import.meta.url
 const mime = {
   '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8',
   '.js':'text/javascript; charset=utf-8', '.vtt':'text/vtt; charset=utf-8',
-  '.webp':'image/webp', '.png':'image/png', '.ico':'image/x-icon',
+  '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.ico':'image/x-icon',
   '.woff2':'font/woff2', '.mp4':'video/mp4',
 };
 const publicFiles = new Set(['/fonts.css','/style.css','/store.js','/scent-guide.js','/fragrance-impressions.js','/store-policies.js','/i18n.js','/preferences.js','/collections.js','/favicon.ico']);
 for (const file of ['admin.js', 'admin.css', 'money.js']) publicFiles.add('/admin/' + file);
-const admin = createAdmin({ store, secure: deployed, json, readJsonBody });
+const admin = createAdmin({ store, secure: deployed, json, readJsonBody, readBody, uploadDir: uploadRoot });
 const lookup = db?.prepare('SELECT id, payload FROM requests WHERE request_key = ?');
 const insert = db?.prepare('INSERT INTO requests (id, request_key, created_at, payload) VALUES (?, ?, ?, ?) ON CONFLICT(request_key) DO NOTHING');
 const ordersPerMinute = 25;
@@ -169,6 +170,10 @@ async function readJsonBody(req, res, max) {
   if(req.headers['content-type']?.split(';')[0].trim().toLowerCase()!=='application/json'){
     json(res,415,{error:'Formato inválido.'});return;
   }
+  return readBody(req, res, max);
+}
+
+async function readBody(req, res, max) {
   if(Number(req.headers['content-length'])>max){
     req.resume();json(res,413,{error:'Corpo da solicitação grande demais.'});return;
   }
@@ -226,16 +231,18 @@ function staticFile(req,res,pathname,lang) {
   const route=pathname==='/'||/^\/(decantes|dupes|nichos|faq|privacidade|termos|checkout\/(retorno|cancelado)|perfume\/[a-z0-9-]+|perfil-olfativo(?:\/[a-z0-9-]+)?)\/?$/.test(pathname);
   const adminPage=/^\/admin(?:\/produtos\/[a-z0-9-]+)?\/?$/.test(pathname);
   const asset=/^\/assets\/[a-z0-9-]+\.(webp|png|woff2|mp4|vtt)$/.test(pathname);
+  const upload=/^\/uploads\/([a-f0-9]{16}\.(?:webp|png|jpg))$/.exec(pathname);
   if(pathname.startsWith('/checkout/') && !stripe)return json(res,404,{error:'Página não encontrada.'});
-  if(!route&&!adminPage&&!asset&&!publicFiles.has(pathname))return json(res,404,{error:'Página não encontrada.'});
-  const staticPath=route?'index.html':adminPage?'admin/index.html':'.'+pathname;
+  if(!route&&!adminPage&&!asset&&!upload&&!publicFiles.has(pathname))return json(res,404,{error:'Página não encontrada.'});
+  const root=upload?uploadRoot:publicDir;
+  const staticPath=upload?.[1] ?? (route?'index.html':adminPage?'admin/index.html':'.'+pathname);
   let file,info;
   try {
-    file=realpathSync(resolve(publicDir,staticPath));
+    file=realpathSync(resolve(root,staticPath));
     info=statSync(file);
   } catch {return json(res,404,{error:'Página não encontrada.'});}
-  if(!file.startsWith(publicDir+sep)||!info.isFile())return json(res,404,{error:'Página não encontrada.'});
-  const extension=extname(file),type=mime[extension];
+  if(!file.startsWith(root+sep)||!info.isFile())return json(res,404,{error:'Página não encontrada.'});
+  const extension=extname(upload?staticPath:file),type=mime[extension];
   if(!type)return json(res,404,{error:'Página não encontrada.'});
   if(type.startsWith('text/') && extension!=='.vtt'){
     if(adminPage)res.setHeader('X-Robots-Tag','noindex, nofollow');
@@ -255,7 +262,8 @@ function staticFile(req,res,pathname,lang) {
     return replyBuffer(req,res,prepared,cache,head?.status);
   }
   const {size,mtimeMs}=info, tag=`"${size.toString(16)}-${Math.floor(mtimeMs).toString(16)}"`;
-  const headers={'Content-Type':type,'Accept-Ranges':'bytes','Cache-Control':asset?'public, max-age=86400':'no-cache','ETag':tag};
+  const cache=upload?'public, max-age=31536000, immutable':asset?'public, max-age=86400':'no-cache';
+  const headers={'Content-Type':type,'Accept-Ranges':'bytes','Cache-Control':cache,'ETag':tag};
   const range=req.headers['if-range']&&req.headers['if-range']!==tag?null:req.headers.range;
   if(!range && req.headers['if-none-match']?.split(',').some(v=>v.trim().replace(/^W\//,'')===tag||v.trim()==='*')){
     res.writeHead(304,headers);return res.end();

@@ -131,9 +131,46 @@ test('update keeps an unassigned family from the seed', t => {
   const store = seeded(t);
   const p = store.get('thera-1');
   assert.equal(p.family, undefined);
-  store.update(p.id, { ...p, name: 'Thera' }, 'a@b.co');
+  const updated = store.update(p.id, { updatedAt: p.updatedAt, name: 'Thera', family: null }, 'a@b.co');
+  store.update(p.id, { updatedAt: updated.updatedAt, family: '' }, 'a@b.co');
   assert.equal(store.get(p.id).family, undefined);
+  const aventus = store.get('aventus');
+  for (const family of [null, '']) {
+    assert.throws(() => store.update(aventus.id, { updatedAt: aventus.updatedAt, family }, 'a@b.co'), { field: 'family' });
+  }
   assert.throws(() => store.create({ ...valid, family: null }, 'a@b.co'), { field: 'family' });
+});
+
+test('update removes optional fields set to null', t => {
+  const store = seeded(t);
+  const p = store.get('yb-sauvage');
+  assert.ok(p.reference);
+  const filled = store.update(p.id, {
+    updatedAt: p.updatedAt, concentration: 'Parfum', counterpartId: 'aventus',
+  }, 'a@b.co');
+  store.update(p.id, {
+    updatedAt: filled.updatedAt,
+    reference: null, concentration: null, source: null, counterpartId: null, image: null,
+    profile: { url: null, label: null },
+  }, 'a@b.co');
+  const saved = store.catalog().find(product => product.id === p.id);
+  for (const key of ['reference', 'concentration', 'source', 'counterpartId', 'image']) {
+    assert.equal(Object.hasOwn(saved, key), false, key);
+  }
+  assert.equal(Object.hasOwn(saved.profile, 'url'), false);
+  assert.equal(Object.hasOwn(saved.profile, 'label'), false);
+});
+
+test('update preserves profile fields omitted from the form', t => {
+  const store = seeded(t);
+  const p = store.get('yb-sauvage');
+  const { referenceName, ...profile } = p.profile;
+  assert.ok(referenceName);
+  store.update(p.id, { updatedAt: p.updatedAt, profile: { ...profile, top: ['Bergamota'] } }, 'a@b.co');
+  const saved = store.catalog().find(product => product.id === p.id);
+  assert.equal(saved.profile.referenceName, referenceName);
+  assert.deepEqual(saved.profile.top, ['Bergamota']);
+  assert.equal(saved.reference, p.reference);
 });
 
 test('setVariant changes price, stock and active, and writes audit', t => {

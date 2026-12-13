@@ -46,3 +46,16 @@ export async function createAdminUser(storeFile, email, password) {
   const [code] = await exited;
   return code;
 }
+
+export async function loginAsAdmin(get, origin, storeFile) {
+  const email = 'dono@example.com';
+  const password = 'uma senha longa o bastante';
+  assert.equal(await createAdminUser(storeFile, email, password), 0);
+  const response = await get('/admin/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin },
+    body: JSON.stringify({ email, password }),
+  });
+  assert.equal(response.status, 200);
+  return response.headers.get('set-cookie').split(';')[0];
+}

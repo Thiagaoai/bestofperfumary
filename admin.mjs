@@ -1,5 +1,8 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { AXES, CATEGORIES, ConflictError, DEFAULT_VARIANTS, FAMILY_TERMS, GROUPS, ValidationError } from './data/store-db.mjs';
 
 const deriveKey = promisify(scrypt);
 const scryptOptions = { N: 131072, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
@@ -10,6 +13,21 @@ const unknownPasswordHash = hashPrefix +
 const sessionSeconds = 12 * 60 * 60;
 const attemptWindow = 15 * 60 * 1000;
 const maxFailures = 5;
+const productsPath = '/admin/api/products';
+const maxUploadBytes = 5 * 1024 * 1024;
+const productMeta = {
+  categories: CATEGORIES, groups: GROUPS, familyTerms: FAMILY_TERMS,
+  axes: AXES, defaultVariants: DEFAULT_VARIANTS,
+};
+const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex');
+const jpegSignature = Buffer.from('ffd8ff', 'hex');
+const riff = Buffer.from('RIFF');
+const webp = Buffer.from('WEBP');
+const uploadTypes = new Map([
+  ['image/webp', { ext: 'webp', valid: bytes => bytes.subarray(0, 4).equals(riff) && bytes.subarray(8, 12).equals(webp) }],
+  ['image/png', { ext: 'png', valid: bytes => bytes.subarray(0, pngSignature.length).equals(pngSignature) }],
+  ['image/jpeg', { ext: 'jpg', valid: bytes => bytes.subarray(0, jpegSignature.length).equals(jpegSignature) }],
+]);
 
 export function normalizeAdminEmail(value) {
   const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
@@ -53,7 +71,7 @@ function sessionCookie(token, seconds, secure) {
   return `bop_admin=${token}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${seconds}${secure ? '; Secure' : ''}`;
 }
 
-export function createAdmin({ store, secure, json, readJsonBody }) {
+export function createAdmin({ store, secure, json, readJsonBody, readBody, uploadDir }) {
   const findAccount = store.db.prepare('SELECT id, password_hash FROM users WHERE email = ?');
   const findSession = store.db.prepare(`
     SELECT users.id, users.email FROM sessions JOIN users ON users.id = sessions.user_id
@@ -78,17 +96,20 @@ export function createAdmin({ store, secure, json, readJsonBody }) {
     return hash ? findSession.get(hash, Date.now()) ?? null : null;
   }
 
+  async function readInput(req, res, max) {
+    const raw = await readJsonBody(req, res, max);
+    if (!raw) return;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      json(res, 400, { error: 'Dados da solicitação inválidos.' });
+    }
+  }
+
   async function login(req, res) {
     expireSessions.run(Date.now());
-    const raw = await readJsonBody(req, res, 4096);
-    if (!raw) return;
-    let credentials;
-    try {
-      credentials = JSON.parse(raw);
-    } catch {
-      return json(res, 400, { error: 'Dados da solicitação inválidos.' });
-    }
-
+    const credentials = await readInput(req, res, 4096);
+    if (credentials === undefined) return;
     const email = normalizeAdminEmail(credentials?.email);
     const forwarded = secure ? req.headers['x-forwarded-for']?.split(',').at(-1).trim() : '';
     const ipKey = 'ip:' + (forwarded || req.socket.remoteAddress);
@@ -140,6 +161,60 @@ export function createAdmin({ store, secure, json, readJsonBody }) {
     }
   }
 
+  async function upload(req, res) {
+    const type = req.headers['content-type']?.split(';')[0].trim().toLowerCase();
+    const image = uploadTypes.get(type);
+    if (!image) {
+      req.resume();
+      return json(res, 415, { error: 'Use uma foto WebP, JPEG ou PNG.' });
+    }
+    const bytes = await readBody(req, res, maxUploadBytes);
+    if (!bytes) return;
+    if (!image.valid(bytes)) return json(res, 400, { error: 'O conteúdo da foto não corresponde ao formato informado.' });
+
+    // ponytail: a foto é gravada sem decodificar ou redimensionar. Use sharp se as fotos ficarem pesadas.
+    const file = randomBytes(8).toString('hex') + '.' + image.ext;
+    await writeFile(join(uploadDir, file), bytes, { flag: 'wx' });
+    return json(res, 201, { path: '/uploads/' + file });
+  }
+
+  function notFound(res) {
+    return json(res, 404, { error: 'Página não encontrada.' });
+  }
+
+  async function productsApi(req, res, pathname, email) {
+    const product = /^\/admin\/api\/products\/([^/]+)$/.exec(pathname);
+    const variant = /^\/admin\/api\/products\/([^/]+)\/variants\/([^/]+)$/.exec(pathname);
+    if (req.method === 'GET' && pathname === productsPath) return json(res, 200, store.list());
+    if (req.method === 'GET' && product) {
+      const found = store.get(product[1]);
+      return found ? json(res, 200, found) : notFound(res);
+    }
+
+    let save, status = 200;
+    if (req.method === 'POST' && pathname === productsPath) {
+      status = 201;
+      save = input => store.get(store.create(input, email).id);
+    } else if (req.method === 'PUT' && product) {
+      save = input => store.get(store.update(product[1], input, email).id);
+    } else if (req.method === 'PATCH' && variant) {
+      save = input => store.setVariant(variant[1], variant[2], input, email);
+    }
+    if (!save) return notFound(res);
+
+    const input = await readInput(req, res, 64 * 1024);
+    if (input === undefined) return;
+    try {
+      return json(res, status, save(input));
+    } catch (error) {
+      if (error instanceof ValidationError) return json(res, 400, { error: error.message, field: error.field });
+      if (error instanceof ConflictError) {
+        return json(res, 409, { error: 'Outra pessoa alterou este produto. Recarregue para ver a versão atual.' });
+      }
+      throw error;
+    }
+  }
+
   async function api(req, res, pathname, url) {
     const fetchSite = req.headers['sec-fetch-site'];
     if (req.method !== 'GET' &&
@@ -154,11 +229,12 @@ export function createAdmin({ store, secure, json, readJsonBody }) {
       res.setHeader('Set-Cookie', sessionCookie('', 0, secure));
       return json(res, 200, { ok: true });
     }
-    if (req.method === 'GET' && pathname === '/admin/api/me') {
-      const account = user(req);
-      return account ? json(res, 200, account) : json(res, 401, { error: 'Entre para continuar.' });
-    }
-    return json(res, 404, { error: 'Página não encontrada.' });
+    const account = user(req);
+    if (!account) return json(res, 401, { error: 'Entre para continuar.' });
+    if (req.method === 'GET' && pathname === '/admin/api/me') return json(res, 200, account);
+    if (req.method === 'GET' && pathname === '/admin/api/meta') return json(res, 200, productMeta);
+    if (req.method === 'POST' && pathname === '/admin/api/uploads') return upload(req, res);
+    return productsApi(req, res, pathname, account.email);
   }
 
   return { api, user };

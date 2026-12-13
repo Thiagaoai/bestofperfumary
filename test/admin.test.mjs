@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { openStore } from '../data/store-db.mjs';
-import { createAdminUser, start } from './helpers.mjs';
+import { AXES, DEFAULT_VARIANTS, FAMILY_TERMS, GROUPS, openStore } from '../data/store-db.mjs';
+import { createAdminUser, loginAsAdmin, start } from './helpers.mjs';
 
 const email = 'dono@example.com';
 const password = 'uma senha longa o bastante';
@@ -108,5 +108,103 @@ test('login locks after five failures, including different emails at the same IP
     assert.equal(limited.status, 429);
     assert.match(limited.headers.get('retry-after'), /^\d+$/);
     assert.ok(Number(limited.headers.get('retry-after')) > 0);
+  }
+});
+
+test('admin edits reach the store', async t => {
+  const { get, origin, storeFile } = await start(t, false);
+  const Cookie = await loginAsAdmin(get, origin, storeFile);
+  const authed = path => get(path, { headers: { Cookie } });
+  const send = (method, path, body) => get(path, {
+    method,
+    headers: { 'Content-Type': 'application/json', Origin: origin, Cookie },
+    body: JSON.stringify(body),
+  });
+  const productsPath = '/admin/api/products';
+  const aventusPath = productsPath + '/aventus';
+  const variantPath = aventusPath + '/variants/5';
+
+  assert.equal((await get(productsPath)).status, 401);
+  const list = await authed(productsPath);
+  assert.equal(list.status, 200);
+  assert.equal((await list.json()).length, 162);
+  assert.equal((await authed(productsPath + '/nao-existe')).status, 404);
+  assert.equal((await get('/admin/api/meta')).status, 401);
+  const meta = await authed('/admin/api/meta');
+  assert.equal(meta.status, 200);
+  assert.deepEqual(await meta.json(), {
+    categories: ['decantes', 'dupes', 'nichos'], groups: GROUPS,
+    familyTerms: FAMILY_TERMS, axes: AXES, defaultVariants: DEFAULT_VARIANTS,
+  });
+
+  const patched = await send('PATCH', variantPath, { priceCents: 8900 });
+  assert.equal(patched.status, 200);
+  assert.deepEqual(await patched.json(), {
+    id: '5', label: '5 ml', priceCents: 8900, stock: null, active: true, weightG: null,
+  });
+  const { products } = await (await get('/api/catalog')).json();
+  assert.equal(products.find(p => p.id === 'aventus').variants.find(v => v.id === '5').priceCents, 8900);
+  const bad = await send('PATCH', variantPath, { priceCents: 1.5 });
+  assert.equal(bad.status, 400);
+  assert.equal((await bad.json()).field, 'priceCents');
+
+  const original = await (await authed(aventusPath)).json();
+  const draft = { ...original, id: 'perfume-novo', name: 'Perfume novo' };
+  const created = await send('POST', productsPath, draft);
+  assert.equal(created.status, 201);
+  const complete = await created.json();
+  assert.ok(complete.updatedAt);
+  assert.deepEqual(complete.profile, draft.profile);
+  assert.deepEqual(complete, await (await authed(productsPath + '/' + draft.id)).json());
+
+  const saved = await send('PUT', aventusPath, { ...original, published: false });
+  assert.equal(saved.status, 200);
+  const edited = await saved.json();
+  assert.notEqual(edited.updatedAt, original.updatedAt);
+  assert.equal(edited.published, false);
+  assert.deepEqual(edited, await (await authed(aventusPath)).json());
+  assert.equal((await get('/perfume/aventus')).status, 404);
+  const stale = await send('PUT', aventusPath, { ...original, name: 'Edição antiga' });
+  assert.equal(stale.status, 409);
+  assert.deepEqual(await stale.json(), { error: 'Outra pessoa alterou este produto. Recarregue para ver a versão atual.' });
+
+  const store = openStore(storeFile);
+  t.after(() => store.close());
+  const audit = store.db.prepare('SELECT action, user_email FROM audit WHERE product_id IS NOT NULL ORDER BY id').all();
+  assert.deepEqual(audit.map(row => [row.action, row.user_email]), [
+    ['variant', email], ['create', email], ['update', email],
+  ]);
+});
+
+test('uploads check image headers and size, then serve the original bytes', async t => {
+  const { get, origin, storeFile } = await start(t, false);
+  const Cookie = await loginAsAdmin(get, origin, storeFile);
+  const path = '/admin/api/uploads';
+  const upload = (type, body) => get(path, {
+    method: 'POST',
+    headers: { 'Content-Type': type, Origin: origin, Cookie },
+    body,
+  });
+  const webp = Buffer.concat([Buffer.from('RIFF0000WEBPVP8 '), Buffer.alloc(20)]);
+  assert.equal((await get(path, { method: 'POST', headers: { Origin: origin } })).status, 401);
+  assert.equal((await upload('image/webp', '<svg></svg>')).status, 400);
+  assert.equal((await upload('image/gif', webp)).status, 415);
+  assert.equal((await upload('image/webp', Buffer.alloc(5 * 1024 * 1024 + 1))).status, 413);
+
+  for (const [type, extension, image] of [
+    ['image/webp', 'webp', webp],
+    ['image/png', 'png', Buffer.from('89504e470d0a1a0a', 'hex')],
+    ['image/jpeg', 'jpg', Buffer.from('ffd8ff', 'hex')],
+  ]) {
+    const result = await upload(type, image);
+    assert.equal(result.status, 201);
+    const { path: imagePath } = await result.json();
+    assert.match(imagePath, /^\/uploads\/[a-f0-9]{16}\.(webp|png|jpg)$/);
+    assert.ok(imagePath.endsWith('.' + extension));
+    const served = await get(imagePath);
+    assert.equal(served.status, 200);
+    assert.equal(served.headers.get('content-type'), type);
+    assert.equal(served.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+    assert.deepEqual(Buffer.from(await served.arrayBuffer()), image);
   }
 });

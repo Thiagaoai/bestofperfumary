@@ -119,9 +119,9 @@ function familyName(value) {
   }).join(' · ');
 }
 
-function validateProfile(input, previous) {
+function validateProfile(input, previous, updating) {
   object(input, 'profile');
-  const { top, heart, base, strengths, url, label } = { ...previous, ...input };
+  const { top, heart, base, strengths } = { ...previous, ...input };
   const profile = { ...previous };
   for (const [layer, notes] of Object.entries({ top, heart, base })) {
     const field = `profile.${layer}`;
@@ -134,8 +134,12 @@ function validateProfile(input, previous) {
     if (!Number.isInteger(value) || value < 0 || value > 100) throw new ValidationError(`profile.strengths.${key}`);
     return [key, value];
   }));
-  if (url !== undefined) profile.url = url === null || url === '' ? null : httpsUrl(url, 'profile.url');
-  if (label !== undefined) profile.label = text(label, 160, 'profile.label', { optional: true });
+  if (updating && input.url === null) delete profile.url;
+  else if (input.url !== undefined) {
+    profile.url = input.url === null || input.url === '' ? null : httpsUrl(input.url, 'profile.url');
+  }
+  if (updating && input.label === null) delete profile.label;
+  else if (input.label !== undefined) profile.label = text(input.label, 160, 'profile.label', { optional: true });
   return profile;
 }
 
@@ -178,11 +182,28 @@ function validateVariants(variants) {
   });
 }
 
+const optionalProductFields = {
+  image(value) {
+    matches(value, imagePattern, 'image');
+    return value;
+  },
+  reference: value => text(value, 160, 'reference', { optional: true }),
+  concentration: value => text(value, 60, 'concentration', { optional: true }),
+  source(value) {
+    object(value, 'source');
+    return { name: text(value.name, 120, 'source.name'), url: httpsUrl(value.url, 'source.url') };
+  },
+  counterpartId(value) {
+    if (value === '') return null;
+    matches(value, productIdPattern, 'counterpartId');
+    return value;
+  },
+};
+
 function validateProduct(input, { summary, data: previousData = {} } = {}) {
   const {
     id = summary?.id, category = summary?.category, published = summary?.published ?? true,
-    variants = summary?.variants, name, brand, group, family, profile,
-    image, imageContain, reference, concentration, source, counterpartId,
+    variants = summary?.variants, name, brand, group, family: familyInput,
   } = { ...previousData, ...input };
 
   matches(id, productIdPattern, 'id');
@@ -191,34 +212,29 @@ function validateProduct(input, { summary, data: previousData = {} } = {}) {
   boolean(published, 'published');
 
   // The seed includes products that have yet to be assigned a family.
-  const hasUnassignedFamily = summary && previousData.family == null && family == null;
+  const updating = summary !== undefined;
+  const family = typeof familyInput === 'string' && !familyInput.trim() ? null : familyInput;
+  const hasUnassignedFamily = updating && previousData.family == null && family == null;
   const data = {
+    ...previousData,
     name: text(name, 120, 'name'),
     brand: text(brand, 80, 'brand'),
     group,
-    family: hasUnassignedFamily ? previousData.family : familyName(family),
-    profile: validateProfile(profile, previousData.profile),
   };
-  if (image !== undefined) {
-    if (image !== null) matches(image, imagePattern, 'image');
-    data.image = image;
+  if (hasUnassignedFamily) delete data.family;
+  else data.family = familyName(family);
+  if (!updating || Object.hasOwn(input, 'profile')) {
+    data.profile = validateProfile(input.profile, previousData.profile, updating);
   }
-  if (imageContain !== undefined) {
-    boolean(imageContain, 'imageContain');
-    data.imageContain = imageContain;
+  if (input.imageContain !== undefined) {
+    boolean(input.imageContain, 'imageContain');
+    data.imageContain = input.imageContain;
   }
-  if (reference !== undefined) data.reference = text(reference, 160, 'reference', { optional: true });
-  if (concentration !== undefined) data.concentration = text(concentration, 60, 'concentration', { optional: true });
-  if (source !== undefined) {
-    if (source !== null) object(source, 'source');
-    data.source = source === null ? null : {
-      name: text(source.name, 120, 'source.name'),
-      url: httpsUrl(source.url, 'source.url'),
-    };
-  }
-  if (counterpartId !== undefined) {
-    if (counterpartId !== null && counterpartId !== '') matches(counterpartId, productIdPattern, 'counterpartId');
-    data.counterpartId = counterpartId || null;
+  for (const [field, validate] of Object.entries(optionalProductFields)) {
+    const value = input[field];
+    if (value === undefined) continue;
+    if (updating && value === null) delete data[field];
+    else data[field] = value === null ? null : validate(value);
   }
   return { id, category, published, data, variants: validateVariants(variants) };
 }
@@ -432,9 +448,8 @@ export function openStore(path, { seed } = {}) {
         const { category, published, data, variants } = validateProduct(input, current);
         checkCounterpart(data.counterpartId);
         const updatedAt = nextUpdatedAt(current.summary.updatedAt);
-        const merged = { ...current.data, ...data };
         db.prepare('UPDATE products SET category = ?, published = ?, data = ?, updated_at = ? WHERE id = ?')
-          .run(category, Number(published), JSON.stringify(merged), updatedAt, id);
+          .run(category, Number(published), JSON.stringify(data), updatedAt, id);
         db.prepare('DELETE FROM variants WHERE product_id = ?').run(id);
         insertVariants(db, id, variants);
         audit.run(updatedAt, userEmail, 'update', id, null);
