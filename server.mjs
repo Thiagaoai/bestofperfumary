@@ -49,8 +49,8 @@ const textFiles = new Map();
 const siteOrigin = previewHost ? 'https://' + previewHost : null;
 const robots = prepare('User-agent: *\nAllow: /\n', 'text/plain; charset=utf-8');
 const homeHead = {
-  pt:{ title:'Best of Perfumary · Decantes, Dupes e Nichos', description:'Decantes, perfumes inspirados e perfumaria de nicho. Descubra sua próxima assinatura olfativa na Best of Perfumary.' },
-  en:{ title:'Best of Perfumary · Decants, Dupes & Niche', description:'Decants, inspired fragrances and niche perfumery. Discover your next scent signature at Best of Perfumary.' },
+  pt:{ title:'Best of Perfumary · Decantes, Dupes e Nichos', description:'Decantes de perfumes importados, árabes e de nicho para conhecer na pele antes de comprar o frasco.' },
+  en:{ title:'Best of Perfumary · Decants, Dupes & Niche', description:'Designer, Arab and niche fragrance decants to get to know on skin before you buy the bottle.' },
 };
 const heroPreloads = [
   '<link rel="preload" as="image" href="/assets/hero-mobile.webp" media="(width <= 480px)">',

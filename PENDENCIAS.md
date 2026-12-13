@@ -37,8 +37,9 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
   - texto em prosa;
   - partir de referências de copy de sites de perfumaria.
 
-  Em 13/12/2026, Gustavo aprovou a abertura da home (versão PT/EN em `public/i18n.js`): "Perfume se escolhe *na pele.*" e "Leve o decante, use por alguns dias e guarde o frasco para o perfume que não sair da sua cabeça." As referências usadas foram Scento, Tabs, Amyi, Surrender to Chance, Bloom e MicroPerfumes. Falta passar pelos mesmos critérios:
-  - a descrição padrão da loja, que ainda diz "Descubra sua próxima assinatura olfativa" (`public/index.html` e `homeHead` em `server.mjs`);
+  Em 13/12/2026, Gustavo aprovou a descrição padrão da loja: "Decantes de perfumes importados, árabes e de nicho para conhecer na pele antes de comprar o frasco." Ela está em `public/index.html` e em `homeHead`, no `server.mjs`.
+
+  Gustavo também aprovou a abertura da home (versão PT/EN em `public/i18n.js`): "Perfume se escolhe *na pele.*" e "Leve o decante, use por alguns dias e guarde o frasco para o perfume que não sair da sua cabeça." As referências usadas foram Scento, Tabs, Amyi, Surrender to Chance, Bloom e MicroPerfumes. Falta passar pelos mesmos critérios:
   - os textos de apoio das coleções;
   - a seção do filme.
 
