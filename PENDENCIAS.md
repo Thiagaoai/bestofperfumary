@@ -45,7 +45,7 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
   - Nichos: "O frasco definitivo, sob encomenda". No topo da coleção: "Você escolhe o perfume de nicho e recebe o preço e o prazo antes de confirmar a encomenda."
   - Filme: "Inspirado em Promise, de Frédéric Malle", "YB *Promise*", "Não espere um floral leve…" e o botão "Conhecer YB Promise".
 
-  Os cartões da Thera, que não têm família olfativa cadastrada, passaram a mostrar o grupo ("Brasil") como subtítulo, e não mais o texto da coleção. Em 13/12/2026, a pedido do Gustavo, todos os sobretítulos (`.kicker`) saíram do site. Na segunda rodada do Codex e do Antigravity, também aprovada em 13/12/2026, o bloco do teste olfativo passou a "Qual perfume *testar* primeiro?", sem frase de apoio; a seção de destaques, a "Perfumes que valem a *prova*", com o link "Ver a coleção de decantes"; e o segundo botão do topo, a "Ver o filme YB Promise". A home não tem mais texto pendente de revisão.
+  Os cartões da Thera, que não têm família olfativa cadastrada, passaram a mostrar o grupo ("Brasil") como subtítulo, e não mais o texto da coleção. Em 13/12/2026, a pedido do Gustavo, todos os sobretítulos (`.kicker`) saíram do site. As marcas acima do nome do perfume ficam: são dado do produto, não sobretítulo. Na segunda rodada do Codex e do Antigravity, também aprovada em 13/12/2026, o bloco do teste olfativo passou a "Qual perfume *testar* primeiro?", sem frase de apoio; a seção de destaques, a "Perfumes que valem a *prova*", com o link "Ver a coleção de decantes"; e o segundo botão do topo, a "Ver o filme YB Promise". A home não tem mais texto pendente de revisão.
 
   As descrições por página geradas no servidor trazem só nome, marca e "inspirado em", que vêm do catálogo.
 
