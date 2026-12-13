@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11100e">
+  <meta name="description" content="Decantes, perfumes inspirados e perfumaria de nicho. Descubra sua próxima assinatura olfativa na Best of Perfumary.">
+  <title>Best of Perfumary · Decantes, Dupes e Nichos</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon.png">
+  <script src="/preferences.js"></script>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/store.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="Ir para o conteúdo">Ir para o conteúdo</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/" data-route aria-label="Best of Perfumary">
+        <img src="/assets/marca-header.webp" width="44" height="48" alt="">
+        <span>Best of <strong>Perfumary</strong></span>
+      </a>
+      <nav class="main-nav" aria-label="Coleções" data-i18n-label="Coleções">
+        <a href="/decantes" data-route data-i18n="Decantes">Decantes</a>
+        <a href="/dupes" data-route data-i18n="Dupes">Dupes</a>
+        <a href="/nichos" data-route data-i18n="Nichos">Nichos</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-search aria-label="Buscar perfumes" data-i18n-label="Buscar perfumes">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 5 5"/></svg>
+        </button>
+        <div class="language-switch" role="group" aria-label="Idioma" data-i18n-label="Idioma">
+          <button type="button" data-lang="pt" lang="pt-BR" aria-label="Português" data-i18n-label="Português" aria-pressed="true">PT</button>
+          <button type="button" data-lang="en" lang="en" aria-label="Inglês" data-i18n-label="Inglês" aria-pressed="false">EN</button>
+        </div>
+        <button class="icon-button theme-button" type="button" data-theme-toggle aria-label="Modo claro" title="Modo claro">
+          <svg class="sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+          <svg class="moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.8 14.2A8.8 8.8 0 0 1 9.8 3.1a9 9 0 1 0 11 11.1Z"/></svg>
+        </button>
+        <button class="bag-button" type="button" data-cart aria-label="Abrir sacola">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+          <span class="bag-word" data-i18n="Sacola">Sacola</span><span id="bag-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap loading" data-i18n="Carregando o acervo…">Carregando o acervo…</div>
+    <noscript>Ative o JavaScript para navegar nas coleções e montar seu pedido.</noscript>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a href="/" data-route class="wordmark"><img src="/assets/marca-header.webp" width="44" height="48" alt=""><span>Best of <strong>Perfumary</strong></span></a>
+      <nav aria-label="Coleções no rodapé" data-i18n-label="Coleções no rodapé"><a href="/decantes" data-route data-i18n="Decantes">Decantes</a><a href="/dupes" data-route data-i18n="Dupes">Dupes</a><a href="/nichos" data-route data-i18n="Nichos">Nichos</a></nav>
+      <button type="button" class="text-button" data-method data-i18n="Como selecionamos">Como selecionamos</button>
+    </div>
+    <nav class="wrap footer-policies" aria-label="Informações da loja" data-i18n-label="Informações da loja">
+      <a href="/faq" data-route>FAQ</a>
+      <a href="/privacidade" data-route data-i18n="Privacidade">Privacidade</a>
+      <a href="/termos" data-route data-i18n="Termos e avisos">Termos e avisos</a>
+    </nav>
+  </footer>
+  <dialog id="drawer" class="drawer" aria-labelledby="drawer-title"></dialog>
+  <dialog id="search-dialog" class="center-dialog" aria-labelledby="search-title"></dialog>
+  <dialog id="video-dialog" class="video-dialog" aria-label="O filme YB Promise"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

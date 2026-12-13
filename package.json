@@ -1,0 +1,19 @@
+{
+  "name": "best-of-perfumary",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.mjs",
+    "orders": "node --disable-warning=ExperimentalWarning data/orders.mjs",
+    "test": "node --test",
+    "audit:browser": "node scripts/browser-audit.mjs",
+    "audit:responsive": "node scripts/responsive-audit.cjs"
+  },
+  "dependencies": {
+    "stripe": "23.3.0"
+  }
+}

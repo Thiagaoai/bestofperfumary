@@ -1,0 +1,31 @@
+name: Verificar deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - name: Construir imagem, rodar testes e iniciar prévia
+        run: docker compose up -d --build --wait --wait-timeout 90
+      - name: Verificar loja, mídia e isolamento
+        run: docker compose exec -T store node --input-type=module - < scripts/dokploy-smoke.mjs
+      - name: Auditar dependências
+        run: npm audit --omit=dev --audit-level=high
+      - name: Diagnóstico do contêiner
+        if: failure()
+        run: docker compose logs --no-color --tail=80
+      - name: Encerrar ambiente de teste
+        if: always()
+        run: docker compose down

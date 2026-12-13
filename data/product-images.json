@@ -1,0 +1,138 @@
+{
+  "aventus": {
+    "src": "/assets/aventus.webp",
+    "url": "https://creedboutique.com/products/aventus"
+  },
+  "naxos": {
+    "src": "/assets/naxos.webp",
+    "url": "https://www.xerjoff.com/en-uk/products/naxos-eau-de-parfum"
+  },
+  "delina": {
+    "src": "/assets/delina.webp",
+    "url": "https://uk.parfums-de-marly.com/products/delina",
+    "contain": true
+  },
+  "blue-talisman-extrait": {
+    "src": "/assets/blue-talisman-extrait.webp",
+    "url": "https://www.ex-nihilo-paris.com/products/blue-talisman-extrait",
+    "contain": true
+  },
+  "deified": {
+    "src": "/assets/deified.webp",
+    "url": "https://www.xerjoff.com/products/tony-iommi-deified-parfum"
+  },
+  "il-padrino": {
+    "src": "/assets/il-padrino.webp",
+    "url": "https://sospirointernational.com/products/il-padrino",
+    "contain": true
+  },
+  "alexandria-ii-anniversary": {
+    "src": "/assets/alexandria-ii-anniversary.webp",
+    "url": "https://www.xerjoff.com/en-as/products/alexandria-ll-anniversary-parfum"
+  },
+  "le-male": {
+    "url": "https://www.jeanpaulgaultier.com/fr/fr/p/gamme-le-male/le-male-le-parfum-eau-de-parfum-intense-000000000065156533",
+    "src": "/assets/le-male.webp"
+  },
+  "rabbit": {
+    "url": "https://www.zoologistperfumes.com/products/zoologist-rabbit-deluxe-bottle",
+    "src": "/assets/rabbit.webp"
+  },
+  "bois-imperial-extrait": {
+    "url": "https://www.essentialparfums.com/en/products/bois-imperial-perfume-extract-spray-30-ml",
+    "src": "/assets/bois-imperial-extrait.webp"
+  },
+  "blanche-bete-le": {
+    "url": "https://eu.liquidesimaginaires.com/products/blanche-bete-limited-edition",
+    "src": "/assets/blanche-bete-le.webp",
+    "contain": true
+  },
+  "narcotic-delight": {
+    "url": "https://us.initioparfums.com/products/narcotic-delight",
+    "src": "/assets/narcotic-delight.webp",
+    "contain": true
+  },
+  "tubereuse-astrale": {
+    "url": "https://maisoncrivelli.com/en-eu/products/tubereuse-astrale",
+    "src": "/assets/tubereuse-astrale.webp"
+  },
+  "terre": {
+    "url": "https://www.hermes.com/us/en/product/terre-d-hermes-eau-de-toilette-V107188V0/",
+    "src": "/assets/terre.webp"
+  },
+  "libre": {
+    "url": "https://www.yslbeautyus.com/fragrance/womens-fragrances/libre/libre-le-parfum/3614273776110.html",
+    "src": "/assets/libre.webp"
+  },
+  "layton": {
+    "url": "https://uk.parfums-de-marly.com/products/layton",
+    "src": "/assets/layton.webp",
+    "contain": true
+  },
+  "vanille-havane-cuir": {
+    "src": "/assets/vanille-havane-cuir.webp",
+    "url": "https://lesindemodables-parfums.com/en/limited-release/vanille-havane-cuir-des-abysses/"
+  },
+  "bleu": {
+    "src": "/assets/bleu.webp",
+    "url": "https://www.basler-beauty.de/marken/chanel/chanel-bleu-de-chanel-eau-de-parfum-zerstaeuber.html"
+  },
+  "imagination": {
+    "src": "/assets/imagination.webp",
+    "url": "https://olcha.uz/ru/product/view/louis-vuitton-imagination-edp-u-100ml-original"
+  },
+  "coco": {
+    "src": "/assets/coco.webp",
+    "url": "https://www.chanel.com/nl/parfums/p/116570/coco-mademoiselle-eau-de-parfum-verstuiver/"
+  },
+  "shalimar": {
+    "src": "/assets/shalimar.webp",
+    "url": "https://www.lookfantastic.com/p/guerlain-shalimar-eau-de-parfum-90ml/13904203/"
+  },
+  "mon-guerlain": {
+    "src": "/assets/mon-guerlain.webp",
+    "url": "https://www.lookfantastic.com/p/guerlain-mon-guerlain-eau-de-parfum-100ml/13904189/"
+  },
+  "dior-homme-intense": {
+    "src": "/assets/dior-homme-intense.webp",
+    "url": "https://www.fragrantica.com/perfume/Dior/Dior-Homme-Intense-2011-13016.html"
+  },
+  "dior-homme-parfum": {
+    "src": "/assets/dior-homme-parfum.webp",
+    "url": "https://www.fragrantica.com/perfume/Dior/Dior-Homme-Parfum-27417.html"
+  },
+  "alien": {
+    "src": "/assets/alien.webp",
+    "url": "https://www.fragrantica.com/perfume/Mugler/Alien-707.html"
+  },
+  "hypnotic-poison": {
+    "src": "/assets/hypnotic-poison.webp",
+    "url": "https://www.fragrantica.com/perfume/dior/hypnotic-poison-219.html"
+  },
+  "interdit": {
+    "src": "/assets/interdit.webp",
+    "url": "https://www.montrealdutyfree.ca/products/givenchy-l-interdit-rouge-edp-80ml"
+  },
+  "la-nuit": {
+    "src": "/assets/la-nuit.webp",
+    "url": "https://www.parfimerijatajna.rs/proizvod/yves-saint-laurent-la-nuit-l-homme-edt/"
+  },
+  "dior-addict": {
+    "src": "/assets/dior-addict.webp",
+    "url": "https://www.fragrantica.com/perfume/Dior/Dior-Addict-215.html"
+  },
+  "portrait": {
+    "src": "/assets/portrait.webp",
+    "url": "https://www.fragrantica.com/perfume/Frederic-Malle/Portrait-of-a-Lady-10464.html"
+  },
+  "rasasi-hawas-for-him": {
+    "src": "/assets/rasasi-hawas-for-him.webp",
+    "url": "https://www.fragrantica.com/perfume/Rasasi/Hawas-for-Him-46890.html",
+    "contain": true
+  },
+  "french-avenue-spectre-ghost": {
+    "src": "/assets/french-avenue-spectre-ghost.webp",
+    "url": "https://frenchavenue.com/products/spectre-ghost",
+    "contain": true
+  }
+}

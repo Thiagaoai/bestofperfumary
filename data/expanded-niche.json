@@ -1,0 +1,371 @@
+[
+  {
+    "slug": "crivelli-oud-maracuja",
+    "name": "Oud Maracujá",
+    "brand": "Maison Crivelli",
+    "family": "Frutado · amadeirado",
+    "url": "https://maisoncrivelli.com/en-gb/products/oud-maracuja",
+    "imageSource": "https://www.fragrantica.com/perfume/Maison-Crivelli/Oud-Maracuj--83842.html",
+    "notesSource": "https://www.fragrantica.com/perfume/Maison-Crivelli/Oud-Maracuj--83842.html",
+    "origin": "database",
+    "top": [
+      "Maracujá",
+      "Notas frutadas",
+      "Açafrão",
+      "Rosa turca"
+    ],
+    "heart": [
+      "Oud",
+      "Benjoim",
+      "Patchouli"
+    ],
+    "base": [
+      "Couro",
+      "Akigalawood",
+      "Âmbar",
+      "Baunilha",
+      "Lábdano"
+    ],
+    "strengths": {
+      "woody": 97,
+      "amber": 79,
+      "floral": 39,
+      "spice": 63,
+      "fruit": 92,
+      "velvet": 30,
+      "citrus": 14,
+      "sweet": 39
+    }
+  },
+  {
+    "slug": "crivelli-hibiscus-mahajad",
+    "name": "Hibiscus Mahajád",
+    "brand": "Maison Crivelli",
+    "family": "Floral · frutado",
+    "url": "https://maisoncrivelli.com/en-gb/products/hibiscus-mahajad",
+    "imageSource": "https://www.fragrantica.com/perfume/Maison-Crivelli/Hibiscus-Mahajad-69069.html",
+    "notesSource": "https://maisoncrivelli.com/en-gb/products/hibiscus-mahajad",
+    "origin": "editorial",
+    "top": [
+      "Hibisco",
+      "Hortelã",
+      "Cassis"
+    ],
+    "heart": [
+      "Rosa damascena",
+      "Canela"
+    ],
+    "base": [
+      "Baunilha",
+      "Couro",
+      "Ambreta"
+    ],
+    "strengths": {
+      "woody": 36,
+      "amber": 62,
+      "floral": 97,
+      "spice": 44,
+      "fruit": 73,
+      "velvet": 75,
+      "citrus": 13,
+      "sweet": 72
+    }
+  },
+  {
+    "slug": "amouage-guidance",
+    "name": "Guidance",
+    "brand": "Amouage",
+    "family": "Floral · ambarado",
+    "url": "https://amouage.com/en-uk/products/100ml-guidance",
+    "imageSource": "https://www.fragrantica.com/perfume/Amouage/Guidance-78656.html",
+    "notesSource": "https://amouage.com/en-uk/products/100ml-guidance",
+    "origin": "brand",
+    "top": [
+      "Pera",
+      "Olíbano",
+      "Avelã"
+    ],
+    "heart": [
+      "Açafrão",
+      "Rosa",
+      "Jasmim sambac",
+      "Osmanthus"
+    ],
+    "base": [
+      "Esteva",
+      "Sândalo",
+      "Akigalawood",
+      "Âmbar-cinzento",
+      "Baunilha"
+    ],
+    "strengths": {
+      "woody": 67,
+      "amber": 90,
+      "floral": 90,
+      "spice": 50,
+      "fruit": 74,
+      "velvet": 92,
+      "citrus": 4,
+      "sweet": 66
+    }
+  },
+  {
+    "slug": "amouage-reflection-man",
+    "name": "Reflection Man",
+    "brand": "Amouage",
+    "family": "Floral · amadeirado",
+    "url": "https://amouage.com/products/reflection-man-100ml",
+    "imageSource": "https://www.fragrantica.com/perfume/Amouage/Reflection-Man-920.html",
+    "notesSource": "https://amouage.com/products/reflection-man-100ml",
+    "origin": "brand",
+    "top": [
+      "Alecrim",
+      "Bagas de pimenta vermelha",
+      "Folha de laranjeira amarga"
+    ],
+    "heart": [
+      "Néroli",
+      "Raiz de íris",
+      "Jasmim",
+      "Ylang-ylang"
+    ],
+    "base": [
+      "Vetiver",
+      "Patchouli",
+      "Sândalo",
+      "Cedro"
+    ],
+    "strengths": {
+      "woody": 77,
+      "amber": 26,
+      "floral": 87,
+      "spice": 44,
+      "fruit": 7,
+      "velvet": 61,
+      "citrus": 37,
+      "sweet": 19
+    }
+  },
+  {
+    "slug": "boadicea-blue-sapphire",
+    "name": "Blue Sapphire",
+    "brand": "Boadicea the Victorious",
+    "family": "Amadeirado · floral",
+    "url": "https://boadiceaperfume.com/products/blue-sapphire",
+    "imageSource": "https://www.fragrantica.com/perfume/Boadicea-the-Victorious/Blue-Sapphire-18518.html",
+    "notesSource": "https://www.fragrantica.com/perfume/Boadicea-the-Victorious/Blue-Sapphire-18518.html",
+    "origin": "database",
+    "top": [
+      "Limão",
+      "Camomila",
+      "Sálvia",
+      "Açafrão",
+      "Tagetes"
+    ],
+    "heart": [
+      "Rosa",
+      "Jasmim indiano",
+      "Magnólia"
+    ],
+    "base": [
+      "Oud",
+      "Patchouli",
+      "Âmbar"
+    ],
+    "strengths": {
+      "woody": 90,
+      "amber": 76,
+      "floral": 84,
+      "spice": 64,
+      "fruit": 7,
+      "velvet": 41,
+      "citrus": 40,
+      "sweet": 25
+    }
+  },
+  {
+    "slug": "boadicea-valiant",
+    "name": "Valiant",
+    "brand": "Boadicea the Victorious",
+    "family": "Floral · doce",
+    "url": "https://boadiceaperfume.com/products/valiant",
+    "imageSource": "https://www.fragrantica.com/perfume/Boadicea-the-Victorious/Valiant-23532.html",
+    "notesSource": "https://boadiceaperfume.com/products/valiant",
+    "origin": "brand",
+    "top": [
+      "Ylang-ylang",
+      "Mandarina",
+      "Petitgrain",
+      "Toranja",
+      "Laranja"
+    ],
+    "heart": [
+      "Flor de laranjeira",
+      "Raiz de íris",
+      "Néroli",
+      "Jasmim indiano",
+      "Flor de cerejeira"
+    ],
+    "base": [
+      "Âmbar",
+      "Patchouli",
+      "Baunilha",
+      "Fava tonka",
+      "Sândalo"
+    ],
+    "strengths": {
+      "woody": 58,
+      "amber": 67,
+      "floral": 94,
+      "spice": 11,
+      "fruit": 24,
+      "velvet": 73,
+      "citrus": 79,
+      "sweet": 76
+    }
+  },
+  {
+    "slug": "matiere-encens-suave",
+    "name": "Encens Suave Eau de Parfum",
+    "brand": "Matière Première",
+    "family": "Especiado · ambarado",
+    "url": "https://matiere-premiere.com/en/products/encens-suave",
+    "imageSource": "https://www.fragrantica.com/perfume/Matiere-Premiere/Encens-Suave-59060.html",
+    "notesSource": "https://www.fragrantica.com/perfume/Matiere-Premiere/Encens-Suave-59060.html",
+    "origin": "database",
+    "top": [
+      "Café"
+    ],
+    "heart": [
+      "Incenso",
+      "Baunilha de Madagascar"
+    ],
+    "base": [
+      "Benjoim",
+      "Lábdano"
+    ],
+    "strengths": {
+      "woody": 49,
+      "amber": 94,
+      "floral": 5,
+      "spice": 67,
+      "fruit": 4,
+      "velvet": 66,
+      "citrus": 3,
+      "sweet": 83
+    }
+  },
+  {
+    "slug": "matiere-crystal-saffron",
+    "name": "Crystal Saffron Eau de Parfum",
+    "brand": "Matière Première",
+    "family": "Especiado · ambarado",
+    "url": "https://matiere-premiere.com/en/products/crystal-saffron-2",
+    "imageSource": "https://www.fragrantica.com/perfume/Matiere-Premiere/Crystal-Saffron-76131.html",
+    "notesSource": "https://www.fragrantica.com/perfume/Matiere-Premiere/Crystal-Saffron-76131.html",
+    "origin": "database",
+    "top": [
+      "Almíscar"
+    ],
+    "heart": [
+      "Açafrão"
+    ],
+    "base": [
+      "Ambroxan",
+      "Incenso"
+    ],
+    "strengths": {
+      "woody": 32,
+      "amber": 81,
+      "floral": 5,
+      "spice": 95,
+      "fruit": 2,
+      "velvet": 31,
+      "citrus": 2,
+      "sweet": 13
+    }
+  },
+  {
+    "slug": "malle-promise",
+    "name": "Promise",
+    "brand": "Frédéric Malle",
+    "family": "Floral · amadeirado",
+    "url": "https://www.fredericmalle.com/product/19566/54296/parfums/promise/by-dominique-ropion",
+    "imageSource": "https://www.fragrantica.com/perfume/Frederic-Malle/Promise-47332.html",
+    "notesSource": "https://www.fragrantica.com/perfume/Frederic-Malle/Promise-47332.html",
+    "origin": "database",
+    "top": [
+      "Maçã",
+      "Pimenta-rosa",
+      "Alecrim",
+      "Açafrão",
+      "Cravo"
+    ],
+    "heart": [
+      "Rosa búlgara",
+      "Rosa turca"
+    ],
+    "base": [
+      "Cipriol",
+      "Patchouli",
+      "Castóreo",
+      "Lábdano",
+      "Ambroxan"
+    ],
+    "strengths": {
+      "woody": 91,
+      "amber": 83,
+      "floral": 93,
+      "spice": 75,
+      "fruit": 44,
+      "velvet": 35,
+      "citrus": 9,
+      "sweet": 30
+    }
+  },
+  {
+    "slug": "malle-musc-ravageur",
+    "name": "Musc Ravageur",
+    "brand": "Frédéric Malle",
+    "family": "Ambarado · especiado",
+    "url": "https://www.fredericmalle.com/product/19566/50126/parfums/musc-ravageur/by-maurice-roucel",
+    "imageSource": "https://www.fragrantica.com/perfume/Frederic-Malle/Musc-Ravageur-1801.html",
+    "notesSource": "https://www.fragrantica.com/perfume/Frederic-Malle/Musc-Ravageur-1801.html",
+    "origin": "database",
+    "top": [
+      "Lavanda",
+      "Tangerina",
+      "Bergamota",
+      "Coentro",
+      "Néroli"
+    ],
+    "heart": [
+      "Canela",
+      "Cravo",
+      "Raiz de íris",
+      "Rosa",
+      "Osmanthus"
+    ],
+    "base": [
+      "Almíscar",
+      "Baunilha",
+      "Fava tonka",
+      "Âmbar",
+      "Sândalo",
+      "Madeira de guaiaco",
+      "Cedro",
+      "Acorde animal",
+      "Patchouli"
+    ],
+    "strengths": {
+      "woody": 65,
+      "amber": 95,
+      "floral": 27,
+      "spice": 87,
+      "fruit": 9,
+      "velvet": 80,
+      "citrus": 23,
+      "sweet": 79
+    }
+  }
+]

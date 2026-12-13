@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { once } from 'node:events';
+import { request } from 'node:http';
+import { test } from 'node:test';
+import { translate, translateFamily } from '../public/i18n.js';
+
+async function start(t, preview, stripeMode = 'off') {
+  const directory=await mkdtemp(join(tmpdir(),'bop-test-'));
+  const database=join(directory,'orders.sqlite');
+  const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning','server.mjs'],{
+    env:{...process.env,PORT:'0',BOP_PREVIEW:preview?'1':'0',BOP_PREVIEW_HOST:'preview.example.test',BOP_DB_FILE:database,
+      BOP_STRIPE_MODE:stripeMode,BOP_STRIPE_KEY:'sk_test_fixture',BOP_STRIPE_WEBHOOK_SECRET:'whsec_fixture',
+      BOP_STRIPE_DB_FILE:join(directory,'stripe-test.sqlite') },
+    stdio:['ignore','pipe','inherit'],
+  });
+  const exited=once(child,'exit');
+  t.after(async()=>{
+    child.kill();
+    await exited;
+    await rm(directory,{recursive:true,force:true});
+  });
+  const [started]=await Promise.race([
+    once(child.stdout,'data'),
+    exited.then(()=>{throw Error('Store server exited before startup.');}),
+  ]);
+  const origin=started.toString().match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+  assert.ok(origin);
+  const get=(route, options)=>fetch(origin+route,options);
+  return {get,origin,database};
+}
+
+test('catalog, every product route, media, translations and preview separation', async t=>{
+  const {get,database}=await start(t,true,'test');
+  const response=await get('/api/catalog',{headers:{'Accept-Encoding':'br'}});
+  assert.equal(response.headers.get('content-encoding'),'br');
+  const compressedSize=Number(response.headers.get('content-length'));
+  assert.ok(compressedSize<14_000);
+  const {products,preview,stripeTest}=await response.json();
+  assert.equal(preview,true);
+  assert.equal(stripeTest,undefined);
+  assert.equal(products.length,133);
+  assert.equal(new Set(products.map(p=>p.id)).size,products.length);
+  const ids=products.filter(p=>p.category==='decantes');
+  assert.equal(ids.length,80);
+  const added=ids.filter(p=>p.source.name==='Ficha oficial da marca'&&!p.counterpartId);
+  assert.equal(added.length,40);
+  for(const [brand,group] of Object.entries({Dior:'Designer',Chanel:'Designer',Armani:'Designer',Lattafa:'Árabes',Afnan:'Árabes',Armaf:'Árabes',Orientica:'Árabes',Mykonos:'Importados'})){
+    const range=added.filter(p=>p.brand===brand);
+    assert.equal(range.length,5,brand);
+    for(const p of range){
+      assert.equal(p.group,group,p.id);
+      assert.match(p.image,/^\/assets\/[^/]+\.webp$/,p.id);
+      assert.ok(p.profile.top.length&&p.profile.heart.length&&p.profile.base.length,p.id);
+    }
+  }
+  assert.equal(products.filter(p=>p.brand==='Yusuf Bhai'&&p.category==='dupes').length,21);
+  assert.equal(products.filter(p=>p.brand==='Yusuf Bhai'&&p.category==='decantes').length,10);
+  const arabBottles=products.filter(p=>p.category==='dupes'&&p.group==='Árabes');
+  assert.deepEqual(arabBottles.map(p=>p.id),['rasasi-hawas-for-him','french-avenue-spectre-ghost']);
+  assert.ok(arabBottles.every(p=>p.image&&p.concentration==='Eau de Parfum'&&p.variants[0].id==='bottle'));
+  const niche=products.filter(p=>p.category==='nichos');
+  assert.equal(niche.length,20);
+  assert.ok(niche.every(p=>p.orderOnly&&p.variants.length===1&&p.variants[0].id==='bottle'));
+  const paired=niche.filter(p=>p.counterpartId);
+  for(const brand of ['Maison Crivelli','Amouage','Boadicea the Victorious','Matière Première','Frédéric Malle']){
+    const bottles=paired.filter(p=>p.brand===brand);
+    assert.equal(bottles.length,2,brand);
+    for(const bottle of bottles){
+      const decant=ids.find(p=>p.id===bottle.counterpartId);
+      assert.equal(decant?.counterpartId,bottle.id);
+      assert.equal(decant.image,bottle.image);
+      assert.deepEqual(decant.profile,bottle.profile);
+      assert.equal(decant.orderOnly,undefined);
+    }
+  }
+  for(const p of ids)assert.deepEqual(p.variants.map(v=>v.id),['1','2','5','10','travel']);
+  for(const p of products.filter(p=>p.brand==='Yusuf Bhai'&&p.reference))assert.equal(p.image,'/assets/yb.png');
+  for(const p of products){
+    const route=await get('/perfume/'+p.id,{method:'HEAD'});
+    assert.equal(route.status,200,p.id);
+    if(p.image)assert.equal((await get(p.image,{method:'HEAD'})).status,200,p.id);
+    if(p.video)assert.equal((await get(p.video.poster,{method:'HEAD'})).status,200,p.id);
+    if(p.family)assert.doesNotMatch(translateFamily('en',p.family),/amadeirado|adocicado|aromático|ambarado|especiado|aveludado|cítrico|doce|frutado/i,p.family);
+    assert.match(p.profile?.url??'',/^https:\/\//,p.id);
+    for(const layer of ['top','heart','base']){
+      assert.ok(p.profile[layer].length,`${p.id}: empty ${layer}`);
+      for(const note of p.profile[layer])assert.ok(translate('en',note),note);
+    }
+    for(const axis of ['woody','amber','floral','spice','fruit','velvet','citrus','sweet']){
+      const score=p.profile.strengths[axis];
+      assert.ok(Number.isFinite(score)&&score>=0&&score<=100,`${p.id}: invalid ${axis}`);
+    }
+    if(p.brand==='Yusuf Bhai'&&p.reference&&!p.video)assert.ok(p.profile.referenceName,p.id);
+  }
+  for(const route of ['/','/decantes','/dupes','/nichos','/perfil-olfativo','/perfil-olfativo/yb-promise','/faq','/privacidade','/termos','/scent-guide.js','/store-policies.js','/favicon.ico','/preferences.js','/i18n.js','/fonts.css','/assets/promise-en.vtt','/assets/promise-pt.vtt']){
+    assert.equal((await get(route,{method:'HEAD'})).status,200,route);
+  }
+  const initial=await get('/assets/hero.webp',{method:'HEAD'});
+  const cached=await get('/assets/hero.webp',{method:'HEAD',headers:{'If-None-Match':initial.headers.get('etag')}});
+  assert.equal(cached.status,304);
+  const range=await get('/assets/promise-web.mp4',{headers:{Range:'bytes=0-1023'}});
+  assert.equal(range.status,206);
+  assert.equal((await range.arrayBuffer()).byteLength,1024);
+  assert.match(range.headers.get('content-range'),/^bytes 0-1023\//);
+  const filmSize=Number(range.headers.get('content-range').split('/').at(-1));
+  assert.ok(filmSize<6_100_000);
+  assert.equal((await get('/assets/promise-web.mp4',{headers:{Range:`bytes=${filmSize}-`}})).status,416);
+  assert.equal((await get('/assets/promise-web.mp4',{method:'HEAD',headers:{Range:'bytes=-100'}})).headers.get('content-length'),'100');
+  assert.equal((await get('/assets/promise-web.mp4',{method:'HEAD',headers:{Range:'bytes=0-100','If-Range':'"outdated"'}})).status,200);
+  for(const route of ['/server.mjs','/data/orders.sqlite','/data/catalog.mjs','/.env','/README.md','/COMPLIANCE.md','/assets/missing.webp']){
+    assert.equal((await get(route)).status,404,route);
+  }
+  const root=await get('/',{method:'HEAD'});
+  assert.match(root.headers.get('x-robots-tag'),/noindex/);
+  assert.equal(root.headers.get('x-frame-options'),'DENY');
+  assert.equal(root.headers.get('referrer-policy'),'no-referrer');
+  assert.equal(root.headers.get('cross-origin-opener-policy'),'same-origin');
+  assert.equal(root.headers.get('strict-transport-security'),null);
+  assert.match(await (await get('/privacidade')).text(),/data-preview="true"/);
+  assert.match(root.headers.get('permissions-policy'),/microphone=\(\)/);
+  assert.match(root.headers.get('content-security-policy'),/object-src 'none'/);
+  assert.match(root.headers.get('content-security-policy'),/form-action 'none'/);
+  assert.match(await (await get('/')).text(),/hero-mobile\.webp/);
+  assert.doesNotMatch(await (await get('/decantes')).text(),/hero-mobile\.webp/);
+  assert.doesNotMatch(root.headers.get('content-security-policy'),/unsafe-inline/);
+  assert.equal((await get('/api/requests',{method:'POST'})).status,403);
+  assert.equal((await get('/api/stripe/checkout',{method:'POST'})).status,404);
+  assert.equal((await get('/api/stripe/webhook',{method:'POST'})).status,404);
+  assert.equal((await get('/checkout/retorno')).status,404);
+  await assert.rejects(stat(database),{code:'ENOENT'});
+});
+
+test('local checkout validates, is idempotent, and leaves order data private',async t=>{
+  const {get,origin,database}=await start(t,false);
+  const form={name:'Teste editorial',email:'qa@example.test',key:'checkout-demo-fixture-a',items:[{id:'aventus',variant:'travel',quantity:2}]};
+  const submit=(value,headers={})=>get('/api/requests',{method:'POST',
+    headers:{'Content-Type':'application/json',Origin:origin,...headers},body:JSON.stringify(value)});
+  assert.equal((await submit(form,{Origin:'https://example.test'})).status,403);
+  assert.equal((await submit(form,{'Sec-Fetch-Site':'cross-site'})).status,403);
+  assert.equal((await submit(form,{'Sec-Fetch-Site':'same-site'})).status,403);
+  assert.equal((await get('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(form)})).status,403);
+  assert.equal((await submit(form,{'Content-Type':'text/plain'})).status,415);
+  assert.equal((await submit({...form,items:[]})).status,400);
+  assert.equal((await submit({...form,name:'x'.repeat(16_100)})).status,413);
+  assert.equal((await submit({...form,items:[{...form.items[0],quantity:11}]})).status,400);
+  assert.equal((await submit({...form,items:[{...form.items[0],variant:'99'}]})).status,400);
+  assert.equal((await submit({...form,items:[...form.items,...form.items]})).status,400);
+  assert.equal((await submit({...form,email:'malformed@example'})).status,400);
+  const first=await submit(form);
+  assert.equal(first.status,201);
+  const {id}=await first.json();
+  assert.match(id,/^BOP-[A-F0-9]{12}$/);
+  assert.equal((await (await submit(form)).json()).id,id);
+  assert.equal((await submit({...form,items:[{...form.items[0],quantity:3}]})).status,409);
+  assert.equal((await get('/api/requests')).status,404);
+  const unexpectedHost=await new Promise((resolve,reject)=>{
+    const req=request(origin,{headers:{Host:'example.test'}},res=>{res.resume();resolve(res.statusCode);});
+    req.on('error',reject);req.end();
+  });
+  assert.equal(unexpectedHost,421);
+  let final;
+  for(let i=0;i<30;i++) final=await submit(form);
+  assert.equal(final.status,429);
+  assert.equal(final.headers.get('retry-after'),'60');
+  assert.equal((await stat(database)).mode&0o777,0o600);
+  for (const suffix of ['-wal', '-shm']) {
+    assert.equal((await stat(database + suffix)).mode & 0o777, 0o600);
+  }
+  const artifact=await readFile(database);
+  assert.ok(artifact.length>0);
+});
+
+test('Stripe HTTP routes are local, bounded and private',async t=>{
+  const {get,origin,database}=await start(t,false,'test');
+  const post=(route,body,headers={})=>get(route,{method:'POST',
+    headers:{'Content-Type':'application/json',...headers},body});
+  assert.deepEqual((await (await get('/api/catalog')).json()).stripeTest,{'decant-yb-promise':{'1':1900,'2':2900}});
+  assert.equal((await get('/checkout/retorno')).status,200);
+  assert.equal((await get('/checkout/cancelado')).status,200);
+  assert.equal((await post('/api/requests','{}',{Origin:origin})).status,403);
+  assert.equal((await post('/api/stripe/checkout','{}')).status,403);
+  assert.equal((await post('/api/stripe/checkout','{}',{Origin:origin,'Content-Type':'text/plain'})).status,415);
+  assert.equal((await post('/api/stripe/checkout',' '.repeat(4097),{Origin:origin})).status,413);
+  assert.equal((await post('/api/stripe/checkout','{',{Origin:origin})).status,400);
+  assert.equal((await post('/api/stripe/webhook','{}')).status,400);
+  assert.equal((await post('/api/stripe/webhook',' '.repeat(131073),{'Stripe-Signature':'fixture'})).status,413);
+  const unknown=await get('/api/stripe/status?pedido=00000000-0000-0000-0000-000000000000');
+  assert.equal(unknown.status,404);
+  assert.equal(unknown.headers.get('cache-control'),'no-store');
+  for (const route of ['/stripe-checkout.mjs','/data/stripe-test.sqlite','/node_modules/stripe/package.json','/package-lock.json','/.env.stripe.test']) {
+    assert.equal((await get(route)).status,404);
+  }
+  await assert.rejects(stat(database),{code:'ENOENT'});
+});

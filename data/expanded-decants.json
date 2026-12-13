@@ -1,0 +1,1435 @@
+[
+  {
+    "slug": "dior-sauvage-edp",
+    "name": "Sauvage Eau de Parfum",
+    "brand": "Dior",
+    "group": "Designer",
+    "family": "Cítrico · ambarado",
+    "url": "https://www.dior.com/en_us/beauty/products/sauvage-eau-de-parfum-E000000376.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Dior/Sauvage-Eau-de-Parfum-48100.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Dior/Sauvage-Eau-de-Parfum-48100.html",
+    "top": [
+      "Bergamota"
+    ],
+    "heart": [
+      "Pimenta de Sichuan",
+      "Lavanda",
+      "Anis estrelado",
+      "Noz-moscada"
+    ],
+    "base": [
+      "Ambroxan",
+      "Baunilha"
+    ],
+    "strengths": {
+      "woody": 52,
+      "amber": 85,
+      "floral": 13,
+      "spice": 65,
+      "fruit": 6,
+      "velvet": 27,
+      "citrus": 86,
+      "sweet": 37
+    }
+  },
+  {
+    "slug": "dior-sauvage-elixir",
+    "name": "Sauvage Elixir",
+    "brand": "Dior",
+    "group": "Designer",
+    "family": "Especiado · amadeirado",
+    "url": "https://www.dior.com/en_us/beauty/products/sauvage-elixir-C099700242.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Dior/Sauvage-Elixir-68415.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Dior/Sauvage-Elixir-68415.html",
+    "top": [
+      "Noz-moscada",
+      "Canela",
+      "Cardamomo",
+      "Toranja"
+    ],
+    "heart": [
+      "Lavanda"
+    ],
+    "base": [
+      "Alcaçuz",
+      "Sândalo",
+      "Âmbar",
+      "Patchouli",
+      "Vetiver"
+    ],
+    "strengths": {
+      "woody": 84,
+      "amber": 77,
+      "floral": 12,
+      "spice": 96,
+      "fruit": 6,
+      "velvet": 32,
+      "citrus": 38,
+      "sweet": 49
+    }
+  },
+  {
+    "slug": "dior-fahrenheit-edt",
+    "name": "Fahrenheit Eau de Toilette",
+    "brand": "Dior",
+    "group": "Designer",
+    "family": "Amadeirado · couro",
+    "url": "https://www.dior.com/en_us/beauty/products/fahrenheit-eau-de-toilette-Y0066001.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Dior/Fahrenheit-228.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Dior/Fahrenheit-228.html",
+    "top": [
+      "Lavanda",
+      "Bergamota",
+      "Mandarina"
+    ],
+    "heart": [
+      "Folha de violeta",
+      "Noz-moscada",
+      "Cedro"
+    ],
+    "base": [
+      "Couro",
+      "Vetiver",
+      "Almíscar",
+      "Âmbar"
+    ],
+    "strengths": {
+      "woody": 92,
+      "amber": 63,
+      "floral": 32,
+      "spice": 58,
+      "fruit": 13,
+      "velvet": 38,
+      "citrus": 38,
+      "sweet": 14
+    }
+  },
+  {
+    "slug": "dior-jadore-edp",
+    "name": "J’adore Eau de Parfum",
+    "brand": "Dior",
+    "group": "Designer",
+    "family": "Floral · frutado",
+    "url": "https://www.dior.com/en_us/beauty/products/j%E2%80%99adore-eau-de-parfum-Y0998031.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Dior/J-adore-210.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Dior/J-adore-210.html",
+    "top": [
+      "Pera",
+      "Melão",
+      "Magnólia",
+      "Pêssego"
+    ],
+    "heart": [
+      "Jasmim",
+      "Tuberosa",
+      "Frésia",
+      "Rosa"
+    ],
+    "base": [
+      "Almíscar",
+      "Baunilha",
+      "Amora",
+      "Cedro"
+    ],
+    "strengths": {
+      "woody": 35,
+      "amber": 30,
+      "floral": 95,
+      "spice": 4,
+      "fruit": 76,
+      "velvet": 65,
+      "citrus": 26,
+      "sweet": 53
+    }
+  },
+  {
+    "slug": "dior-miss-edp",
+    "name": "Miss Dior Eau de Parfum (2021)",
+    "brand": "Dior",
+    "group": "Designer",
+    "family": "Floral · aveludado",
+    "url": "https://www.dior.com/en_us/beauty/products/miss-dior-eau-de-parfum-E000001555.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Dior/Miss-Dior-Eau-de-Parfum-2021-68905.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Dior/Miss-Dior-Eau-de-Parfum-2021-68905.html",
+    "top": [
+      "Íris",
+      "Peônia",
+      "Lírio-do-vale"
+    ],
+    "heart": [
+      "Rosa",
+      "Damasco",
+      "Pêssego"
+    ],
+    "base": [
+      "Baunilha",
+      "Almíscar",
+      "Fava tonka",
+      "Sândalo"
+    ],
+    "strengths": {
+      "woody": 45,
+      "amber": 42,
+      "floral": 92,
+      "spice": 5,
+      "fruit": 52,
+      "velvet": 92,
+      "citrus": 10,
+      "sweet": 58
+    }
+  },
+  {
+    "slug": "chanel-platinum-edt",
+    "name": "Platinum Égoïste Eau de Toilette",
+    "brand": "Chanel",
+    "group": "Designer",
+    "family": "Aromático · amadeirado",
+    "url": "https://www.chanel.com/us/fragrance/p/124460/platinum-egoiste-eau-de-toilette-spray/",
+    "imageSource": "https://www.fragrantica.com/perfume/Chanel/Egoiste-Platinum-614.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Chanel/Egoiste-Platinum-614.html",
+    "top": [
+      "Lavanda",
+      "Alecrim",
+      "Néroli",
+      "Petitgrain"
+    ],
+    "heart": [
+      "Gerânio",
+      "Sálvia esclareia",
+      "Gálbano"
+    ],
+    "base": [
+      "Musgo de carvalho",
+      "Vetiver",
+      "Cedro",
+      "Sândalo"
+    ],
+    "strengths": {
+      "woody": 82,
+      "amber": 36,
+      "floral": 28,
+      "spice": 43,
+      "fruit": 8,
+      "velvet": 27,
+      "citrus": 70,
+      "sweet": 10
+    }
+  },
+  {
+    "slug": "chanel-allure-sport-edt",
+    "name": "Allure Homme Sport Eau de Toilette",
+    "brand": "Chanel",
+    "group": "Designer",
+    "family": "Cítrico · amadeirado",
+    "url": "https://www.chanel.com/us/fragrance/p/123640/allure-homme-sport-eau-de-toilette-spray/",
+    "imageSource": "https://www.fragrantica.com/perfume/Chanel/Allure-Homme-Sport-607.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Chanel/Allure-Homme-Sport-607.html",
+    "top": [
+      "Laranja",
+      "Notas marinhas",
+      "Aldeídos",
+      "Laranja sanguínea"
+    ],
+    "heart": [
+      "Pimenta",
+      "Néroli",
+      "Cedro"
+    ],
+    "base": [
+      "Baunilha",
+      "Fava tonka",
+      "Almíscar branco",
+      "Âmbar",
+      "Vetiver"
+    ],
+    "strengths": {
+      "woody": 63,
+      "amber": 51,
+      "floral": 31,
+      "spice": 41,
+      "fruit": 20,
+      "velvet": 41,
+      "citrus": 96,
+      "sweet": 42
+    }
+  },
+  {
+    "slug": "chanel-chance-tendre-edt",
+    "name": "Chance Eau Tendre Eau de Toilette",
+    "brand": "Chanel",
+    "group": "Designer",
+    "family": "Floral · frutado",
+    "url": "https://www.chanel.com/us/fragrance/p/126320/chance-eau-tendre-eau-de-toilette-spray/",
+    "imageSource": "https://www.fragrantica.com/perfume/Chanel/Chance-Eau-Tendre-8069.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Chanel/Chance-Eau-Tendre-8069.html",
+    "top": [
+      "Marmelo",
+      "Toranja"
+    ],
+    "heart": [
+      "Jacinto",
+      "Jasmim"
+    ],
+    "base": [
+      "Almíscar",
+      "Íris",
+      "Cedro-da-Virgínia",
+      "Âmbar"
+    ],
+    "strengths": {
+      "woody": 39,
+      "amber": 32,
+      "floral": 85,
+      "spice": 5,
+      "fruit": 89,
+      "velvet": 65,
+      "citrus": 67,
+      "sweet": 40
+    }
+  },
+  {
+    "slug": "chanel-number-5-edp",
+    "name": "N°5 Eau de Parfum",
+    "brand": "Chanel",
+    "group": "Designer",
+    "family": "Floral · atalcado",
+    "url": "https://www.chanel.com/us/fragrance/p/125530/n5-eau-de-parfum-spray/",
+    "imageSource": "https://www.fragrantica.com/perfume/Chanel/Chanel-No-5-Eau-de-Parfum-40069.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Chanel/Chanel-No-5-Eau-de-Parfum-40069.html",
+    "top": [
+      "Aldeídos",
+      "Ylang-ylang",
+      "Néroli",
+      "Bergamota"
+    ],
+    "heart": [
+      "Íris",
+      "Jasmim",
+      "Rosa"
+    ],
+    "base": [
+      "Sândalo",
+      "Baunilha",
+      "Vetiver",
+      "Civeta"
+    ],
+    "strengths": {
+      "woody": 60,
+      "amber": 48,
+      "floral": 95,
+      "spice": 12,
+      "fruit": 7,
+      "velvet": 88,
+      "citrus": 29,
+      "sweet": 34
+    }
+  },
+  {
+    "slug": "chanel-gabrielle-edp",
+    "name": "Gabrielle Chanel Eau de Parfum",
+    "brand": "Chanel",
+    "group": "Designer",
+    "family": "Floral · cítrico",
+    "url": "https://www.chanel.com/us/fragrance/p/120525/gabrielle-chanel-eau-de-parfum-spray/",
+    "imageSource": "https://www.fragrantica.com/perfume/Chanel/Gabrielle-43718.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Chanel/Gabrielle-43718.html",
+    "top": [
+      "Mandarina",
+      "Toranja",
+      "Groselha preta"
+    ],
+    "heart": [
+      "Tuberosa",
+      "Ylang-ylang",
+      "Jasmim",
+      "Flor de laranjeira"
+    ],
+    "base": [
+      "Sândalo",
+      "Almíscar",
+      "Cashmeran",
+      "Íris"
+    ],
+    "strengths": {
+      "woody": 40,
+      "amber": 22,
+      "floral": 96,
+      "spice": 4,
+      "fruit": 48,
+      "velvet": 60,
+      "citrus": 68,
+      "sweet": 34
+    }
+  },
+  {
+    "slug": "armani-acqua-edt",
+    "name": "Acqua di Giò Eau de Toilette",
+    "brand": "Armani",
+    "group": "Designer",
+    "family": "Cítrico · aromático",
+    "url": "https://www.giorgioarmanibeauty-usa.com/fragrances/mens-cologne/acqua-di-gio/acqua-di-gio-eau-de-toilette/A005.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Giorgio-Armani/Acqua-di-Gio-410.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Giorgio-Armani/Acqua-di-Gio-410.html",
+    "top": [
+      "Lima",
+      "Limão",
+      "Bergamota",
+      "Néroli"
+    ],
+    "heart": [
+      "Notas marinhas",
+      "Jasmim",
+      "Alecrim",
+      "Pêssego"
+    ],
+    "base": [
+      "Almíscar branco",
+      "Cedro",
+      "Musgo de carvalho",
+      "Âmbar"
+    ],
+    "strengths": {
+      "woody": 51,
+      "amber": 28,
+      "floral": 35,
+      "spice": 21,
+      "fruit": 21,
+      "velvet": 25,
+      "citrus": 95,
+      "sweet": 16
+    }
+  },
+  {
+    "slug": "armani-profondo-edp",
+    "name": "Acqua di Giò Profondo Eau de Parfum (2020)",
+    "brand": "Armani",
+    "group": "Designer",
+    "family": "Cítrico · aromático",
+    "url": "https://www.giorgioarmanibeauty-usa.com/fragrances/mens-cologne/acqua-di-gio/acqua-di-gio-profondo-eau-de-parfum/A2267.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Giorgio-Armani/Acqua-di-Gi-Profondo-59532.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Giorgio-Armani/Acqua-di-Gi-Profondo-59532.html",
+    "top": [
+      "Notas marinhas",
+      "Aquozone",
+      "Bergamota",
+      "Mandarina verde"
+    ],
+    "heart": [
+      "Alecrim",
+      "Lavanda",
+      "Cipreste",
+      "Lentisco"
+    ],
+    "base": [
+      "Acorde mineral",
+      "Almíscar",
+      "Patchouli",
+      "Âmbar"
+    ],
+    "strengths": {
+      "woody": 56,
+      "amber": 57,
+      "floral": 13,
+      "spice": 20,
+      "fruit": 10,
+      "velvet": 21,
+      "citrus": 84,
+      "sweet": 12
+    }
+  },
+  {
+    "slug": "armani-stronger-intensely",
+    "name": "Stronger With You Intensely",
+    "brand": "Armani",
+    "group": "Designer",
+    "family": "Doce · ambarado",
+    "url": "https://www.giorgioarmanibeauty-usa.com/fragrances/emporio-armani-stronger-with-you-intensely/3614272225701.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Giorgio-Armani/Emporio-Armani-Stronger-With-You-Intensely-52802.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Giorgio-Armani/Emporio-Armani-Stronger-With-You-Intensely-52802.html",
+    "top": [
+      "Pimenta-rosa",
+      "Zimbro",
+      "Violeta"
+    ],
+    "heart": [
+      "Toffee",
+      "Canela",
+      "Lavanda",
+      "Sálvia"
+    ],
+    "base": [
+      "Baunilha",
+      "Fava tonka",
+      "Âmbar",
+      "Camurça"
+    ],
+    "strengths": {
+      "woody": 52,
+      "amber": 89,
+      "floral": 14,
+      "spice": 67,
+      "fruit": 9,
+      "velvet": 75,
+      "citrus": 5,
+      "sweet": 96
+    }
+  },
+  {
+    "slug": "armani-si-edp",
+    "name": "Sì Eau de Parfum",
+    "brand": "Armani",
+    "group": "Designer",
+    "family": "Frutado · doce",
+    "url": "https://www.giorgioarmanibeauty-usa.com/fragrances/womens-perfume/si/si-eau-de-parfum/A218.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Giorgio-Armani/Si-18453.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Giorgio-Armani/Si-18453.html",
+    "top": [
+      "Cassis"
+    ],
+    "heart": [
+      "Frésia",
+      "Rosa de maio"
+    ],
+    "base": [
+      "Baunilha",
+      "Patchouli",
+      "Notas amadeiradas",
+      "Ambroxan"
+    ],
+    "strengths": {
+      "woody": 64,
+      "amber": 64,
+      "floral": 58,
+      "spice": 8,
+      "fruit": 85,
+      "velvet": 64,
+      "citrus": 10,
+      "sweet": 77
+    }
+  },
+  {
+    "slug": "armani-my-way-edp",
+    "name": "My Way Eau de Parfum",
+    "brand": "Armani",
+    "group": "Designer",
+    "family": "Floral · doce",
+    "url": "https://www.giorgioarmanibeauty-usa.com/fragrances-womens-fragrances-perfume-my-way-my-way-eau-de-parfum-the-new-feminine-fragrance/3614272952058.html",
+    "imageSource": "https://www.fragrantica.com/perfume/Giorgio-Armani/My-Way-62036.html",
+    "notesUrl": "https://www.fragrantica.com/perfume/Giorgio-Armani/My-Way-62036.html",
+    "top": [
+      "Bergamota",
+      "Flor de laranjeira"
+    ],
+    "heart": [
+      "Tuberosa",
+      "Jasmim"
+    ],
+    "base": [
+      "Baunilha",
+      "Almíscar branco",
+      "Cedro-da-Virgínia"
+    ],
+    "strengths": {
+      "woody": 34,
+      "amber": 26,
+      "floral": 96,
+      "spice": 3,
+      "fruit": 15,
+      "velvet": 64,
+      "citrus": 47,
+      "sweet": 63
+    }
+  },
+  {
+    "slug": "lattafa-khamrah",
+    "name": "Khamrah",
+    "brand": "Lattafa",
+    "group": "Árabes",
+    "family": "Doce · especiado",
+    "url": "https://getlattafa.com/products/khamrah",
+    "imageSource": "https://getlattafa.com/products/khamrah",
+    "notesUrl": "https://getlattafa.com/products/khamrah",
+    "top": [
+      "Canela",
+      "Noz-moscada",
+      "Bergamota"
+    ],
+    "heart": [
+      "Tâmara",
+      "Pralinê",
+      "Tuberosa",
+      "Mahonial"
+    ],
+    "base": [
+      "Baunilha",
+      "Fava tonka",
+      "Madeira ambarada",
+      "Mirra",
+      "Benjoim",
+      "Akigalawood"
+    ],
+    "strengths": {
+      "woody": 59,
+      "amber": 89,
+      "floral": 18,
+      "spice": 86,
+      "fruit": 35,
+      "velvet": 62,
+      "citrus": 18,
+      "sweet": 99
+    }
+  },
+  {
+    "slug": "lattafa-yara",
+    "name": "Yara",
+    "brand": "Lattafa",
+    "group": "Árabes",
+    "family": "Doce · floral",
+    "url": "https://getlattafa.com/products/yara",
+    "imageSource": "https://getlattafa.com/products/yara",
+    "notesUrl": "https://getlattafa.com/products/yara",
+    "top": [
+      "Orquídea",
+      "Heliotrópio",
+      "Tangerina"
+    ],
+    "heart": [
+      "Acorde gourmand",
+      "Frutas tropicais"
+    ],
+    "base": [
+      "Baunilha",
+      "Almíscar",
+      "Sândalo"
+    ],
+    "strengths": {
+      "woody": 28,
+      "amber": 35,
+      "floral": 76,
+      "spice": 6,
+      "fruit": 75,
+      "velvet": 82,
+      "citrus": 24,
+      "sweet": 95
+    }
+  },
+  {
+    "slug": "lattafa-asad",
+    "name": "Asad",
+    "brand": "Lattafa",
+    "group": "Árabes",
+    "family": "Ambarado · especiado",
+    "url": "https://getlattafa.com/products/asad",
+    "imageSource": "https://getlattafa.com/products/asad",
+    "notesUrl": "https://getlattafa.com/products/asad",
+    "top": [
+      "Pimenta-preta",
+      "Tabaco",
+      "Abacaxi"
+    ],
+    "heart": [
+      "Patchouli",
+      "Café",
+      "Íris"
+    ],
+    "base": [
+      "Baunilha",
+      "Âmbar",
+      "Madeiras secas",
+      "Benjoim",
+      "Lábdano"
+    ],
+    "strengths": {
+      "woody": 78,
+      "amber": 94,
+      "floral": 17,
+      "spice": 86,
+      "fruit": 22,
+      "velvet": 56,
+      "citrus": 7,
+      "sweet": 57
+    }
+  },
+  {
+    "slug": "lattafa-eclaire",
+    "name": "Eclaire",
+    "brand": "Lattafa",
+    "group": "Árabes",
+    "family": "Doce · aveludado",
+    "url": "https://getlattafa.com/products/eclaire",
+    "imageSource": "https://getlattafa.com/products/eclaire",
+    "notesUrl": "https://getlattafa.com/products/eclaire",
+    "top": [
+      "Caramelo",
+      "Leite",
+      "Açúcar"
+    ],
+    "heart": [
+      "Mel",
+      "Flores brancas"
+    ],
+    "base": [
+      "Baunilha",
+      "Pralinê",
+      "Almíscar"
+    ],
+    "strengths": {
+      "woody": 13,
+      "amber": 25,
+      "floral": 37,
+      "spice": 3,
+      "fruit": 8,
+      "velvet": 88,
+      "citrus": 3,
+      "sweet": 99
+    }
+  },
+  {
+    "slug": "lattafa-oud-for-glory",
+    "name": "Bade’e Al Oud Oud for Glory",
+    "brand": "Lattafa",
+    "group": "Árabes",
+    "family": "Amadeirado · ambarado",
+    "url": "https://getlattafa.com/products/badee-al-oud-glory",
+    "imageSource": "https://getlattafa.com/products/badee-al-oud-glory",
+    "notesUrl": "https://getlattafa.com/products/badee-al-oud-glory",
+    "top": [
+      "Açafrão",
+      "Noz-moscada",
+      "Lavanda"
+    ],
+    "heart": [
+      "Oud",
+      "Patchouli"
+    ],
+    "base": [
+      "Oud",
+      "Patchouli",
+      "Almíscar"
+    ],
+    "strengths": {
+      "woody": 98,
+      "amber": 76,
+      "floral": 9,
+      "spice": 77,
+      "fruit": 5,
+      "velvet": 26,
+      "citrus": 6,
+      "sweet": 15
+    }
+  },
+  {
+    "slug": "afnan-9pm",
+    "name": "9 PM",
+    "brand": "Afnan",
+    "group": "Árabes",
+    "family": "Doce · ambarado",
+    "url": "https://us.afnan.com/products/9-pm",
+    "imageSource": "https://us.afnan.com/products/9-pm",
+    "notesUrl": "https://us.afnan.com/products/9-pm",
+    "top": [
+      "Bergamota",
+      "Lavandim",
+      "Canela",
+      "Maçã"
+    ],
+    "heart": [
+      "Lírio-do-vale",
+      "Flor de laranjeira"
+    ],
+    "base": [
+      "Patchouli",
+      "Âmbar",
+      "Baunilha",
+      "Fava tonka"
+    ],
+    "strengths": {
+      "woody": 47,
+      "amber": 79,
+      "floral": 38,
+      "spice": 63,
+      "fruit": 48,
+      "velvet": 59,
+      "citrus": 26,
+      "sweet": 94
+    }
+  },
+  {
+    "slug": "afnan-9am-dive",
+    "name": "9 AM Dive",
+    "brand": "Afnan",
+    "group": "Árabes",
+    "family": "Cítrico · amadeirado",
+    "url": "https://us.afnan.com/products/9-am-dive",
+    "imageSource": "https://us.afnan.com/products/9-am-dive",
+    "notesUrl": "https://us.afnan.com/products/9-am-dive",
+    "top": [
+      "Limão",
+      "Pimenta-rosa",
+      "Hortelã",
+      "Groselha preta"
+    ],
+    "heart": [
+      "Maçã",
+      "Incenso",
+      "Cedro"
+    ],
+    "base": [
+      "Patchouli",
+      "Jasmim",
+      "Gengibre",
+      "Sândalo"
+    ],
+    "strengths": {
+      "woody": 71,
+      "amber": 35,
+      "floral": 22,
+      "spice": 54,
+      "fruit": 54,
+      "velvet": 26,
+      "citrus": 86,
+      "sweet": 16
+    }
+  },
+  {
+    "slug": "afnan-turathi-blue",
+    "name": "Turathi Blue",
+    "brand": "Afnan",
+    "group": "Árabes",
+    "family": "Cítrico · ambarado",
+    "url": "https://us.afnan.com/products/turathi-blue-homme",
+    "imageSource": "https://us.afnan.com/products/turathi-blue-homme",
+    "notesUrl": "https://us.afnan.com/products/turathi-blue-homme",
+    "top": [
+      "Bergamota",
+      "Mandarina"
+    ],
+    "heart": [
+      "Âmbar",
+      "Notas amadeiradas"
+    ],
+    "base": [
+      "Almíscar",
+      "Patchouli",
+      "Especiarias frescas"
+    ],
+    "strengths": {
+      "woody": 69,
+      "amber": 86,
+      "floral": 5,
+      "spice": 54,
+      "fruit": 25,
+      "velvet": 31,
+      "citrus": 97,
+      "sweet": 20
+    }
+  },
+  {
+    "slug": "afnan-supremacy-noi",
+    "name": "Supremacy Not Only Intense",
+    "brand": "Afnan",
+    "group": "Árabes",
+    "family": "Amadeirado · frutado",
+    "url": "https://us.afnan.com/products/supremacy-not-only-intense",
+    "imageSource": "https://us.afnan.com/products/supremacy-not-only-intense",
+    "notesUrl": "https://us.afnan.com/products/supremacy-not-only-intense",
+    "top": [
+      "Bergamota",
+      "Maçã",
+      "Groselha preta"
+    ],
+    "heart": [
+      "Lavanda",
+      "Patchouli",
+      "Musgo de carvalho"
+    ],
+    "base": [
+      "Açafrão",
+      "Almíscar",
+      "Âmbar-cinzento"
+    ],
+    "strengths": {
+      "woody": 89,
+      "amber": 65,
+      "floral": 11,
+      "spice": 56,
+      "fruit": 86,
+      "velvet": 32,
+      "citrus": 49,
+      "sweet": 24
+    }
+  },
+  {
+    "slug": "afnan-9pm-rebel",
+    "name": "9 PM Rebel",
+    "brand": "Afnan",
+    "group": "Árabes",
+    "family": "Frutado · doce",
+    "url": "https://us.afnan.com/products/9-pm-rebel",
+    "imageSource": "https://us.afnan.com/products/9-pm-rebel",
+    "notesUrl": "https://us.afnan.com/products/9-pm-rebel",
+    "top": [
+      "Mandarina",
+      "Abacaxi",
+      "Maçã verde"
+    ],
+    "heart": [
+      "Cedro",
+      "Musgo de carvalho",
+      "Baunilha"
+    ],
+    "base": [
+      "Caramelo",
+      "Madeiras secas",
+      "Âmbar-cinzento",
+      "Almíscar"
+    ],
+    "strengths": {
+      "woody": 79,
+      "amber": 60,
+      "floral": 6,
+      "spice": 14,
+      "fruit": 91,
+      "velvet": 56,
+      "citrus": 34,
+      "sweet": 91
+    }
+  },
+  {
+    "slug": "armaf-cdn-intense-edt",
+    "name": "Club de Nuit Intense Man Eau de Toilette",
+    "brand": "Armaf",
+    "group": "Árabes",
+    "family": "Amadeirado · cítrico",
+    "url": "https://www.armaf.ae/products/club-de-nuit-intense-man-105ml-copy",
+    "imageSource": "https://www.armaf.ae/products/club-de-nuit-intense-man-105ml-copy",
+    "notesUrl": "https://www.armaf.ae/products/club-de-nuit-intense-man-105ml-copy",
+    "top": [
+      "Limão",
+      "Abacaxi",
+      "Bergamota"
+    ],
+    "heart": [
+      "Bétula",
+      "Rosa"
+    ],
+    "base": [
+      "Âmbar-cinzento",
+      "Baunilha"
+    ],
+    "strengths": {
+      "woody": 92,
+      "amber": 61,
+      "floral": 25,
+      "spice": 35,
+      "fruit": 64,
+      "velvet": 25,
+      "citrus": 91,
+      "sweet": 26
+    }
+  },
+  {
+    "slug": "armaf-cdn-sillage",
+    "name": "Club de Nuit Sillage",
+    "brand": "Armaf",
+    "group": "Árabes",
+    "family": "Cítrico · floral",
+    "url": "https://armaf.com/products/club-de-nuit-sillage-3-6",
+    "imageSource": "https://armaf.com/products/club-de-nuit-sillage-3-6",
+    "notesUrl": "https://armaf.com/products/club-de-nuit-sillage-3-6",
+    "top": [
+      "Bergamota",
+      "Limão",
+      "Lima",
+      "Gengibre",
+      "Groselha preta",
+      "Folha de violeta"
+    ],
+    "heart": [
+      "Jasmim",
+      "Íris",
+      "Rosa"
+    ],
+    "base": [
+      "Sândalo",
+      "Cedro",
+      "Almíscar",
+      "Ambroxan"
+    ],
+    "strengths": {
+      "woody": 64,
+      "amber": 46,
+      "floral": 77,
+      "spice": 39,
+      "fruit": 35,
+      "velvet": 49,
+      "citrus": 93,
+      "sweet": 12
+    }
+  },
+  {
+    "slug": "armaf-cdn-milestone",
+    "name": "Club de Nuit Milestone",
+    "brand": "Armaf",
+    "group": "Árabes",
+    "family": "Frutado · amadeirado",
+    "url": "https://armaf.com/products/club-de-nuit-milestone-3-6-oz",
+    "imageSource": "https://armaf.com/products/club-de-nuit-milestone-3-6-oz",
+    "notesUrl": "https://armaf.com/products/club-de-nuit-milestone-3-6-oz",
+    "top": [
+      "Bergamota",
+      "Frutas vermelhas",
+      "Acorde marinho"
+    ],
+    "heart": [
+      "Violeta",
+      "Sândalo",
+      "Madeiras brancas"
+    ],
+    "base": [
+      "Vetiver",
+      "Almíscar",
+      "Ambroxan"
+    ],
+    "strengths": {
+      "woody": 77,
+      "amber": 38,
+      "floral": 40,
+      "spice": 10,
+      "fruit": 81,
+      "velvet": 41,
+      "citrus": 57,
+      "sweet": 21
+    }
+  },
+  {
+    "slug": "armaf-cdn-iconic",
+    "name": "Club de Nuit Iconic",
+    "brand": "Armaf",
+    "group": "Árabes",
+    "family": "Cítrico · amadeirado",
+    "url": "https://armaf.com/products/club-de-nuit-iconic-34768",
+    "imageSource": "https://armaf.com/products/club-de-nuit-iconic-34768",
+    "notesUrl": "https://armaf.com/products/club-de-nuit-iconic-34768",
+    "top": [
+      "Toranja",
+      "Limão",
+      "Hortelã",
+      "Pimenta-rosa",
+      "Coentro"
+    ],
+    "heart": [
+      "Gengibre",
+      "Noz-moscada",
+      "Jasmim",
+      "Melão"
+    ],
+    "base": [
+      "Incenso",
+      "Âmbar",
+      "Cedro",
+      "Sândalo",
+      "Patchouli",
+      "Lábdano"
+    ],
+    "strengths": {
+      "woody": 89,
+      "amber": 68,
+      "floral": 22,
+      "spice": 62,
+      "fruit": 25,
+      "velvet": 37,
+      "citrus": 92,
+      "sweet": 15
+    }
+  },
+  {
+    "slug": "armaf-cdn-untold",
+    "name": "Club de Nuit Untold",
+    "brand": "Armaf",
+    "group": "Árabes",
+    "family": "Ambarado · floral",
+    "url": "https://armaf.com/products/club-de-nuit-untold-34770",
+    "imageSource": "https://armaf.com/products/club-de-nuit-untold-34770",
+    "notesUrl": "https://armaf.com/products/club-de-nuit-untold-34770",
+    "top": [
+      "Açafrão",
+      "Jasmim"
+    ],
+    "heart": [
+      "Madeira ambarada",
+      "Âmbar-cinzento"
+    ],
+    "base": [
+      "Resina de abeto",
+      "Cedro"
+    ],
+    "strengths": {
+      "woody": 74,
+      "amber": 99,
+      "floral": 54,
+      "spice": 60,
+      "fruit": 4,
+      "velvet": 49,
+      "citrus": 2,
+      "sweet": 57
+    }
+  },
+  {
+    "slug": "orientica-amber-rouge",
+    "name": "Amber Rouge",
+    "brand": "Orientica",
+    "group": "Árabes",
+    "family": "Ambarado · especiado",
+    "url": "https://www.orienticaperfumes.com/en-us/products/amber-rouge",
+    "imageSource": "https://www.orienticaperfumes.com/en-us/products/amber-rouge",
+    "notesUrl": "https://www.orienticaperfumes.com/en-us/products/amber-rouge",
+    "top": [
+      "Jasmim",
+      "Laranja"
+    ],
+    "heart": [
+      "Açafrão",
+      "Pralinê"
+    ],
+    "base": [
+      "Musgo de carvalho",
+      "Âmbar",
+      "Algas marinhas"
+    ],
+    "strengths": {
+      "woody": 51,
+      "amber": 96,
+      "floral": 44,
+      "spice": 69,
+      "fruit": 15,
+      "velvet": 45,
+      "citrus": 26,
+      "sweet": 67
+    }
+  },
+  {
+    "slug": "orientica-royal-amber",
+    "name": "Royal Amber",
+    "brand": "Orientica",
+    "group": "Árabes",
+    "family": "Ambarado · amadeirado",
+    "url": "https://www.orienticaperfumes.com/en-us/products/royal-amber",
+    "imageSource": "https://www.orienticaperfumes.com/en-us/products/royal-amber",
+    "notesUrl": "https://www.orienticaperfumes.com/en-us/products/royal-amber",
+    "top": [
+      "Bergamota",
+      "Notas verdes"
+    ],
+    "heart": [
+      "Melão",
+      "Abacaxi",
+      "Acorde gourmand",
+      "Âmbar"
+    ],
+    "base": [
+      "Notas amadeiradas",
+      "Baunilha",
+      "Almíscar"
+    ],
+    "strengths": {
+      "woody": 81,
+      "amber": 95,
+      "floral": 7,
+      "spice": 12,
+      "fruit": 82,
+      "velvet": 49,
+      "citrus": 33,
+      "sweet": 77
+    }
+  },
+  {
+    "slug": "orientica-oud-saffron",
+    "name": "Oud Saffron",
+    "brand": "Orientica",
+    "group": "Árabes",
+    "family": "Amadeirado · especiado",
+    "url": "https://www.orienticaperfumes.com/en-us/products/oud-saffron",
+    "imageSource": "https://www.orienticaperfumes.com/en-us/products/oud-saffron",
+    "notesUrl": "https://www.orienticaperfumes.com/en-us/products/oud-saffron",
+    "top": [
+      "Acorde oriental",
+      "Baunilha"
+    ],
+    "heart": [
+      "Açafrão",
+      "Patchouli"
+    ],
+    "base": [
+      "Almíscar",
+      "Madeira de guaiaco",
+      "Oud"
+    ],
+    "strengths": {
+      "woody": 94,
+      "amber": 77,
+      "floral": 7,
+      "spice": 88,
+      "fruit": 3,
+      "velvet": 39,
+      "citrus": 4,
+      "sweet": 48
+    }
+  },
+  {
+    "slug": "orientica-velvet-gold",
+    "name": "Velvet Gold",
+    "brand": "Orientica",
+    "group": "Árabes",
+    "family": "Doce · atalcado",
+    "url": "https://www.orienticaperfumes.com/en-us/products/velvet-gold",
+    "imageSource": "https://www.orienticaperfumes.com/en-us/products/velvet-gold",
+    "notesUrl": "https://www.orienticaperfumes.com/en-us/products/velvet-gold",
+    "top": [
+      "Bergamota",
+      "Caramelo",
+      "Violeta",
+      "Pimenta-rosa"
+    ],
+    "heart": [
+      "Acorde atalcado",
+      "Patchouli",
+      "Rosa"
+    ],
+    "base": [
+      "Almíscar",
+      "Acorde animal",
+      "Baunilha"
+    ],
+    "strengths": {
+      "woody": 40,
+      "amber": 58,
+      "floral": 61,
+      "spice": 33,
+      "fruit": 7,
+      "velvet": 94,
+      "citrus": 23,
+      "sweet": 88
+    }
+  },
+  {
+    "slug": "orientica-xclusif-oud-bleu",
+    "name": "Xclusif Oud Bleu",
+    "brand": "Orientica",
+    "group": "Árabes",
+    "family": "Amadeirado · aromático",
+    "url": "https://www.orienticaperfumes.com/en-us/products/xo-xclusif-oud-bleu",
+    "imageSource": "https://www.orienticaperfumes.com/en-us/products/xo-xclusif-oud-bleu",
+    "notesUrl": "https://www.orienticaperfumes.com/en-us/products/xo-xclusif-oud-bleu",
+    "top": [
+      "Bergamota",
+      "Lavanda",
+      "Maçã verde",
+      "Mandarina",
+      "Pimenta"
+    ],
+    "heart": [
+      "Violeta",
+      "Jasmim",
+      "Gerânio",
+      "Cardamomo"
+    ],
+    "base": [
+      "Patchouli",
+      "Sândalo",
+      "Madeira de guaiaco",
+      "Baunilha",
+      "Almíscar"
+    ],
+    "strengths": {
+      "woody": 94,
+      "amber": 48,
+      "floral": 45,
+      "spice": 59,
+      "fruit": 37,
+      "velvet": 44,
+      "citrus": 71,
+      "sweet": 39
+    }
+  },
+  {
+    "slug": "mykonos-reflection",
+    "name": "Reflection Extrait de Parfum",
+    "brand": "Mykonos",
+    "group": "Importados",
+    "family": "Cítrico · aromático",
+    "url": "https://officialmykonos.com/products/mykonos-reflection-extrait-de-parfum-50ml-100ml",
+    "imageSource": "https://officialmykonos.com/products/mykonos-reflection-extrait-de-parfum-50ml-100ml",
+    "notesUrl": "https://officialmykonos.com/products/mykonos-reflection-extrait-de-parfum-50ml-100ml",
+    "top": [
+      "Toranja",
+      "Gengibre",
+      "Bergamota"
+    ],
+    "heart": [
+      "Notas marinhas",
+      "Cardamomo",
+      "Lírio-do-vale"
+    ],
+    "base": [
+      "Almíscar",
+      "Patchouli",
+      "Âmbar",
+      "Ambroxan"
+    ],
+    "strengths": {
+      "woody": 53,
+      "amber": 60,
+      "floral": 24,
+      "spice": 47,
+      "fruit": 11,
+      "velvet": 33,
+      "citrus": 97,
+      "sweet": 12
+    }
+  },
+  {
+    "slug": "mykonos-aphrodite",
+    "name": "Aphrodite Extrait de Parfum",
+    "brand": "Mykonos",
+    "group": "Importados",
+    "family": "Especiado · ambarado",
+    "url": "https://officialmykonos.com/products/mykonos-aphrodite-extrait-de-parfum-50ml-100ml",
+    "imageSource": "https://officialmykonos.com/products/mykonos-aphrodite-extrait-de-parfum-50ml-100ml",
+    "notesUrl": "https://officialmykonos.com/products/mykonos-aphrodite-extrait-de-parfum-50ml-100ml",
+    "top": [
+      "Jasmim",
+      "Canela queimada",
+      "Mirra"
+    ],
+    "heart": [
+      "Cedro",
+      "Fava tonka",
+      "Sândalo"
+    ],
+    "base": [
+      "Almíscar branco",
+      "Tabaco",
+      "Baunilha",
+      "Âmbar mineral"
+    ],
+    "strengths": {
+      "woody": 76,
+      "amber": 90,
+      "floral": 43,
+      "spice": 91,
+      "fruit": 4,
+      "velvet": 57,
+      "citrus": 3,
+      "sweet": 67
+    }
+  },
+  {
+    "slug": "mykonos-royal-ispahan",
+    "name": "Royal Ispahan Extrait de Parfum",
+    "brand": "Mykonos",
+    "group": "Importados",
+    "family": "Floral · aveludado",
+    "url": "https://officialmykonos.com/products/mykonos-royal-ispahan-extrait-de-parfum-50ml-100ml",
+    "imageSource": "https://officialmykonos.com/products/mykonos-royal-ispahan-extrait-de-parfum-50ml-100ml",
+    "notesUrl": "https://officialmykonos.com/products/mykonos-royal-ispahan-extrait-de-parfum-50ml-100ml",
+    "top": [
+      "Bergamota",
+      "Framboesa",
+      "Lichia",
+      "Flor de algodão"
+    ],
+    "heart": [
+      "Violeta",
+      "Leite de rosas",
+      "Madeiras suaves"
+    ],
+    "base": [
+      "Baunilha",
+      "Madeira de guaiaco",
+      "Âmbar"
+    ],
+    "strengths": {
+      "woody": 53,
+      "amber": 61,
+      "floral": 88,
+      "spice": 5,
+      "fruit": 80,
+      "velvet": 92,
+      "citrus": 31,
+      "sweet": 73
+    }
+  },
+  {
+    "slug": "mykonos-california",
+    "name": "California Extrait de Parfum",
+    "brand": "Mykonos",
+    "group": "Importados",
+    "family": "Cítrico · aromático",
+    "url": "https://officialmykonos.com/products/mykonos-california-signature-50ml",
+    "imageSource": "https://officialmykonos.com/products/mykonos-california-signature-50ml",
+    "notesUrl": "https://officialmykonos.com/products/mykonos-california-signature-50ml",
+    "top": [
+      "Mandarina",
+      "Limão"
+    ],
+    "heart": [
+      "Lichia",
+      "Alecrim",
+      "Cardamomo",
+      "Lavanda",
+      "Gerânio",
+      "Notas aquáticas"
+    ],
+    "base": [
+      "Fava tonka",
+      "Madeira de teca",
+      "Vetiver"
+    ],
+    "strengths": {
+      "woody": 69,
+      "amber": 23,
+      "floral": 27,
+      "spice": 45,
+      "fruit": 51,
+      "velvet": 26,
+      "citrus": 95,
+      "sweet": 30
+    }
+  },
+  {
+    "slug": "mykonos-utopia",
+    "name": "Utopia Extrait de Parfum",
+    "brand": "Mykonos",
+    "group": "Importados",
+    "family": "Floral · cítrico",
+    "url": "https://officialmykonos.com/products/mykonos-utopia-extrait-de-parfum-100ml",
+    "imageSource": "https://officialmykonos.com/products/mykonos-utopia-extrait-de-parfum-100ml",
+    "notesUrl": "https://officialmykonos.com/products/mykonos-utopia-extrait-de-parfum-100ml",
+    "top": [
+      "Bergamota da Calábria",
+      "Chá branco",
+      "Frutas",
+      "Cítricos"
+    ],
+    "heart": [
+      "Íris",
+      "Jasmim sambac",
+      "Ylang-ylang"
+    ],
+    "base": [
+      "Cedro",
+      "Almíscar branco"
+    ],
+    "strengths": {
+      "woody": 51,
+      "amber": 19,
+      "floral": 93,
+      "spice": 4,
+      "fruit": 46,
+      "velvet": 65,
+      "citrus": 75,
+      "sweet": 31
+    }
+  }
+]
