@@ -49,7 +49,19 @@ Em **Dupes → Árabes**, Lattafa, Afnan, Armaf e Orientica têm frascos inteiro
 
 As fichas de frasco e decante desta seleção se conectam pelo formato alternativo. A solicitação de frasco serve para confirmar preço e prazo antes da compra. A seleção se baseia nas casas mencionadas e nas referências da loja. O catálogo de nicho anterior continua disponível.
 
-Os preços da Best of Perfumary são definidos em `data/prices.json`, em centavos de real por ID e formato. Para um decante, as chaves de formato são `1`, `2`, `5`, `10` e `travel`. O volume do Travel size é definido no catálogo quando a apresentação for confirmada. Para frascos, a chave é `bottle`. Reinicie o servidor após alterar o catálogo ou os preços.
+## Painel admin
+
+Crie o usuário com `npm run admin:user -- email`, substituindo `email` pelo endereço da pessoa. O comando recebe a senha pela entrada padrão (stdin) e aceita de 15 a 128 caracteres. No Bash ou Zsh, digite a senha sem exibi-la no terminal e pressione Enter.
+
+```sh
+read -rs P
+printf '%s\n' "$P" | npm run admin:user -- pessoa@example.com
+unset P
+```
+
+Com `npm start` rodando, abra http://127.0.0.1:4173/admin e entre com o e-mail e a senha. No painel, cadastre produtos e fotos, edite preços e estoque por formato e publique as fichas. As alterações no catálogo aparecem na loja sem reiniciar o servidor.
+
+O catálogo inicial de `data/catalog.mjs` e dos JSONs de `data/` serve apenas para preencher um banco vazio. A loja passa a ler produtos, preços e estoque de `data/store.sqlite`. Para criar uma cópia local do banco em um arquivo novo, use `npm run backup -- backup-loja.sqlite`.
 
 ## Plano para os próximos Yusuf Bhai
 
@@ -63,7 +75,7 @@ Os preços da Best of Perfumary são definidos em `data/prices.json`, em centavo
 
 - `public/` contém a loja, a marca, fontes locais e mídia.
 - `data/catalog.mjs` descreve o catálogo, categorias e fichas. `data/verified-notes.mjs` concentra perfis com fontes.
-- `data/prices.json` contém a tabela de preço editável. `data/orders.sqlite` é criado no primeiro uso.
+- `data/prices.json` contém os preços da semente. `data/store.sqlite` guarda o catálogo da loja e `data/orders.sqlite` guarda as solicitações de cotação locais.
 - `data/product-images.json` relaciona a foto do frasco à versão do perfume e guarda a fonte exibida na ficha. As inspirações Yusuf Bhai usam o frasco padrão oficial. Para criações autorais, associe uma foto própria ao cadastrar um produto sem referência a outra fragrância.
 - As 80 fichas de decantes e as 20 de nicho têm fotos do frasco correspondente. A amostra do decante vai em atomizador separado. Os 10 dupes brasileiros usam imagens identificadas como editoriais.
 - `data/expanded-decants.json` contém as 40 adições, suas fontes e seus perfis olfativos.

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFile, stat } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { promisify } from 'node:util';
 import { openStore } from '../data/store-db.mjs';
 import { translate, translateFamily } from '../public/i18n.js';
 import { fragranceImpressions } from '../public/fragrance-impressions.js';
@@ -176,6 +179,28 @@ test('the store reads products and prices from the catalog database', async t =>
   const page = await (await get('/perfume/aventus')).text();
   assert.match(page, /<title>Decante Aventus Absolu · Creed/);
   assert.match(page, /<meta property="og:title" content="Decante Aventus Absolu · Creed/);
+});
+
+test('backup writes a readable copy of the catalog and refuses an existing destination', async t => {
+  const { storeFile } = await start(t, true);
+  const destination = join(dirname(storeFile), 'copia.sqlite');
+  const run = promisify(execFile);
+  const backup = path => run(process.execPath, [
+    '--disable-warning=ExperimentalWarning', 'scripts/backup-store.mjs', path,
+  ], { env: { ...process.env, BOP_STORE_DB_FILE: storeFile } });
+
+  await backup(destination);
+  const copy = openStore(destination, {});
+  try {
+    assert.equal(copy.catalog().length, 162);
+  } finally {
+    copy.close();
+  }
+
+  const existing = join(dirname(storeFile), 'existente.sqlite');
+  await writeFile(existing, '');
+  await assert.rejects(backup(existing), { code: 1, stderr: /destino já existe/i });
+  assert.equal((await stat(existing)).size, 0);
 });
 
 test('local checkout validates, is idempotent, and leaves order data private',async t=>{

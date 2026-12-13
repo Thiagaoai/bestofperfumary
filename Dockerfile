@@ -9,7 +9,7 @@ COPY server.mjs admin.mjs stripe-checkout.mjs ./
 COPY data/ ./data/
 COPY public/ ./public/
 COPY test/ ./test/
-COPY scripts/admin-user.mjs ./scripts/
+COPY scripts/admin-user.mjs scripts/backup-store.mjs ./scripts/
 RUN npm test
 
 FROM ${NODE_IMAGE} AS runtime
@@ -24,7 +24,7 @@ COPY --from=checks /app/server.mjs /app/admin.mjs /app/stripe-checkout.mjs ./
 COPY --from=checks /app/node_modules ./node_modules
 COPY --from=checks /app/data ./data
 COPY --from=checks /app/public ./public
-COPY scripts/healthcheck.mjs scripts/admin-user.mjs ./scripts/
+COPY scripts/healthcheck.mjs scripts/admin-user.mjs scripts/backup-store.mjs ./scripts/
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 4173

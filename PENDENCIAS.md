@@ -15,8 +15,9 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
 
 ## Alta: antes de vender
 
-- [ ] **Preços.** `data/prices.json` está vazio e todos os produtos aparecem como "Sob consulta". Preencher em centavos por ID e formato (ver README).
-- [ ] **Um só lugar para preços.** O preço do teste da Stripe está fixo em `stripe-checkout.mjs` (`testPrices`). Ao ativar a cobrança, ler de `data/prices.json`.
+- [x] **Preços.** O cadastro de preços por formato passou para `/admin`. Preencher no painel os formatos que ainda aparecem como "Sob consulta".
+- [ ] **Um só lugar para preços.** A vitrine usa os preços do banco, editados em `/admin`. O teste da Stripe ainda usa `testPrices` em `stripe-checkout.mjs`. Unificar no banco na fase 2, com o checkout real.
+- [ ] **Roteiro do e-commerce.** Acompanhar as fases 2 (checkout e frete), 3 (operação e nota fiscal) e 4 (produção), além das decisões em aberto. [Roteiro do e-commerce](docs/ECOMMERCE.md)
 - [ ] **Compliance.** Itens de `COMPLIANCE.md`: fracionamento de decantes na Anvisa, uso das marcas nos "Inspirado em", direitos das fotos tiradas dos sites das marcas e LGPD.
 - [ ] **Stripe ponta a ponta.** Seguir `STRIPE.md` com a conta verificada da empresa.
 - [ ] **Modo de produção.** Hoje o Dockerfile força a prévia (`noindex`) e o servidor fora da prévia só aceita `localhost`. Definir o domínio de produção e, depois disso:

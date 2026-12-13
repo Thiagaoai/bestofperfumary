@@ -12,6 +12,7 @@
 !scripts/
 !scripts/healthcheck.mjs
 !scripts/admin-user.mjs
+!scripts/backup-store.mjs
 !test/
 !test/*.mjs
 **/.env*

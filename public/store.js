@@ -54,6 +54,7 @@ function art(p) {
 function card(p) {
   const detail = href(p);
   const subtitle = p.family ? family(p.family) : p.reference ? tr('Inspirado em ','Inspired by ') + p.reference : t(p.group);
+  const available = p.variants.some(v=>!v.soldOut);
   return `<article class="card">
     <a class="card-image-link" href="${detail}" data-route aria-label="${tr('Ver ','View ')}${html(p.name)}">${art(p)}</a>
     <div class="card-body">
@@ -63,7 +64,7 @@ function card(p) {
       ${p.orderOnly ? `<span class="order-badge">${t('Sob encomenda')}</span>` : ''}
       <div class="card-bottom">
         <a href="${detail}" data-route>${t('Ver fragrância')} <span aria-hidden="true">↗</span></a>
-        <button type="button" class="small-add" data-add="${html(p.id)}" aria-label="${tr('Adicionar ','Add ')}${html(p.name)}${tr(' à sacola',' to bag')}">+</button>
+        ${available ? `<button type="button" class="small-add" data-add="${html(p.id)}" aria-label="${tr('Adicionar ','Add ')}${html(p.name)}${tr(' à sacola',' to bag')}">+</button>` : ''}
       </div>
     </div>
   </article>`;
@@ -203,6 +204,7 @@ function profileMarkup(p) {
 }
 function product(p) {
   const c=collection[p.category];
+  const available=p.variants.find(v=>!v.soldOut);
   return `<div class="wrap"><div class="breadcrumb"><a href="/" data-route>${t('Início')}</a> / <a href="/${p.category}" data-route>${t(c.title)}</a> / ${html(p.name)}</div>
     <section class="product-top">
       ${art(p)}
@@ -214,9 +216,13 @@ function product(p) {
         ${p.communityPosition ? `<p>#${p.communityPosition} · ${tr('votação de nicho de 2025','2025 niche community vote')}</p>` : ''}
         ${p.category==='decantes' ? `<p class="availability">${tr('O decante é uma amostra em atomizador separado.','A decant is a sample in a separate atomizer.')}</p>` : ''}
         ${p.orderOnly ? `<p class="order-note"><span class="order-badge">${t('Sob encomenda')}</span> ${t('Confirme preço e prazo ao enviar a solicitação.')}</p>` : ''}
-        <p class="price" id="variant-price">${price(p.variants[0].priceCents)}</p>
-        <fieldset><legend>${t('Formato')}</legend>${p.variants.map((v,i)=>`<label class="variant-control"><input type="radio" name="variant" value="${html(v.id)}" ${i ? '' : 'checked'}>${html(t(v.label))}</label>`).join('')}</fieldset>
-        <div class="actions"><button class="button gold" type="button" data-add="${html(p.id)}" data-detail>${t('Adicionar à sacola')}</button>${p.video?`<button type="button" class="button" data-video="${html(p.id)}">${t('Ver o filme')}</button>`:''}
+        <p class="price" id="variant-price">${available ? price(available.priceCents) : t('Esgotado')}</p>
+        <fieldset><legend>${t('Formato')}</legend>${p.variants.map(v=>{
+          const state=v.soldOut ? 'disabled' : v===available ? 'checked' : '';
+          const label=t(v.label)+(v.soldOut ? ' · '+t('Esgotado') : '');
+          return `<label class="variant-control"><input type="radio" name="variant" value="${html(v.id)}" ${state}>${html(label)}</label>`;
+        }).join('')}</fieldset>
+        <div class="actions"><button class="button gold" type="button" data-add="${html(p.id)}" data-detail ${available ? '' : 'disabled'}>${t('Adicionar à sacola')}</button>${p.video?`<button type="button" class="button" data-video="${html(p.id)}">${t('Ver o filme')}</button>`:''}
         ${p.counterpartId?`<a class="button" href="/perfume/${html(p.counterpartId)}" data-route>${p.category==='decantes' ? t(p.group==='Nicho'?'Ver frasco sob encomenda':'Ver frasco') : t('Ver decantes')}</a>`:''}</div>
         <p class="source-line"><a href="${html(p.source.url)}" target="_blank" rel="noopener noreferrer">${html(t(p.source.name))} ↗</a>
         ${p.imageSource ? ` · <a href="${html(p.imageSource)}" target="_blank" rel="noopener noreferrer">${tr('Fonte da foto','Photo source')} ↗</a>` : ''}</p>
@@ -324,8 +330,8 @@ function updateCart() {
 function add(id, variant) {
   if (submitting) return;
   const p=productMap.get(id);
-  const v=p?.variants.find(v=>v.id===variant)??p?.variants[0];
-  if (!v) return;
+  const v=p?.variants.find(v=>v.id===variant)??p?.variants.find(v=>!v.soldOut);
+  if (!v || v.soldOut) return;
   const line=cart.find(l=>l.id===id && l.variant===v.id);
   if(line?.quantity===10) {flash(t('Limite de 10 unidades por formato.'));return;}
   if(line) line.quantity++;
@@ -599,7 +605,7 @@ try {
   productMap=new Map(products.map(p=>[p.id,p]));
   try {
     const saved=JSON.parse(localStorage.getItem('bop-cart-v1')??'[]');
-    if(Array.isArray(saved)) cart=saved.filter(l=>productMap.get(l?.id)?.variants.some(v=>v.id===l.variant)&&Number.isInteger(l.quantity)&&l.quantity>0&&l.quantity<=10).slice(0,45);
+    if(Array.isArray(saved)) cart=saved.filter(l=>productMap.get(l?.id)?.variants.some(v=>v.id===l.variant&&!v.soldOut)&&Number.isInteger(l.quantity)&&l.quantity>0&&l.quantity<=10).slice(0,45);
   } catch {}
   routeKey=location.pathname;localizeHeader();updateCart();
   render();
