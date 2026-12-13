@@ -37,7 +37,12 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
   - texto em prosa;
   - partir de referências de copy de sites de perfumaria.
 
-  Até lá, o texto da home é o original. As descrições por página geradas no servidor trazem só nome, marca e "inspirado em", que vêm do catálogo.
+  Em 13/12/2026, Gustavo aprovou a abertura da home (versão PT/EN em `public/i18n.js`): "Perfume se escolhe *na pele.*" e "Leve o decante, use por alguns dias e guarde o frasco para o perfume que não sair da sua cabeça." As referências usadas foram Scento, Tabs, Amyi, Surrender to Chance, Bloom e MicroPerfumes. Falta passar pelos mesmos critérios:
+  - a descrição padrão da loja, que ainda diz "Descubra sua próxima assinatura olfativa" (`public/index.html` e `homeHead` em `server.mjs`);
+  - os textos de apoio das coleções;
+  - a seção do filme.
+
+  As descrições por página geradas no servidor trazem só nome, marca e "inspirado em", que vêm do catálogo.
 
 - [ ] **Acentos da fonte dos títulos.** A Cormorant Garamond (versão 4.001, a mesma do Google Fonts) desenha o acento das minúsculas alto e fino (ê, â, ô, é, ã). Em títulos grandes em português ele parece solto: "você", "fragrância", "Pirâmide". Não é defeito do arquivo, é o desenho da fonte. Decisão de marca: manter, ou trocar a fonte dos títulos. Na EB Garamond, por exemplo, o acento vai de 455 a 648 unidades; na Cormorant, de 471 a 730.
 - [ ] **Pontos fortes e de atenção.** São gerados por modelo em `public/fragrance-impressions.js` e trazem maiúscula no meio da frase ("Se Maçã costuma incomodar você…", "quem busca Rosa turca"). Passar as notas para minúscula dentro da frase e revisar os modelos genéricos.

@@ -75,8 +75,8 @@ function home() {
     <picture><source media="(max-width: 480px)" srcset="/assets/hero-mobile.webp"><img class="hero-image" src="/assets/hero.webp" alt="" fetchpriority="high" width="1600" height="900"></picture>
     <div class="wrap hero-content">
       <p class="kicker">Haute Parfumerie</p>
-      <h1 id="hero-title">${t('Encontre sua')}<br><em>${t('assinatura.')}</em></h1>
-      <p>${t('Decantes para descobrir, interpretações para explorar e perfumes de nicho para guardar na memória.')}</p>
+      <h1 id="hero-title">${t('Perfume se escolhe')}<br><em>${t('na pele.')}</em></h1>
+      <p>${t('Leve o decante, use por alguns dias e guarde o frasco para o perfume que não sair da sua cabeça.')}</p>
       <div class="actions">
         <a class="button gold" href="/decantes" data-route>${t('Explorar decantes')} <span aria-hidden="true">↗</span></a>
         <button class="button" type="button" data-video><span class="play-icon" aria-hidden="true">▶</span> ${t('Ver o filme Promise')}</button>
