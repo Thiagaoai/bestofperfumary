@@ -148,6 +148,25 @@ test('catalog, every product route, media, translations and preview separation',
   assert.equal(root.headers.get('cross-origin-opener-policy'),'same-origin');
   assert.equal(root.headers.get('strict-transport-security'),null);
   assert.match(await (await get('/privacidade')).text(),/data-preview="true"/);
+  const promise=await (await get('/perfume/yb-promise')).text();
+  assert.match(promise,/<title>YB Promise · Yusuf Bhai · Best of Perfumary<\/title>/);
+  assert.match(promise,/<meta name="description" content="YB Promise, Yusuf Bhai\. Inspirado em Promise · Frédéric Malle\./);
+  assert.match(promise,/<meta property="og:image" content="https:\/\/preview\.example\.test\/assets\/yb\.png">/);
+  assert.match(promise,/<link rel="canonical" href="https:\/\/preview\.example\.test\/perfume\/yb-promise">/);
+  assert.equal(promise.match(/<title>/g).length,1);
+  const promiseEn=await (await get('/perfume/decant-yb-promise?lang=en')).text();
+  assert.match(promiseEn,/<html lang="en" data-preview="true">/);
+  assert.match(promiseEn,/<title>YB Promise decant · Yusuf Bhai · Best of Perfumary<\/title>/);
+  assert.match(promiseEn,/href="https:\/\/preview\.example\.test\/perfume\/decant-yb-promise\?lang=en"/);
+  assert.match(await (await get('/decantes')).text(),/<title>Decantes · Best of Perfumary<\/title>/);
+  for(const route of ['/perfume/nao-existe','/perfil-olfativo/nao-existe']){
+    const missing=await get(route);
+    assert.equal(missing.status,404,route);
+    assert.doesNotMatch(await missing.text(),/rel="canonical"/,route);
+  }
+  const robotsTxt=await get('/robots.txt');
+  assert.equal(robotsTxt.status,200);
+  assert.match(await robotsTxt.text(),/User-agent: \*/);
   assert.match(root.headers.get('permissions-policy'),/microphone=\(\)/);
   assert.match(root.headers.get('content-security-policy'),/object-src 'none'/);
   assert.match(root.headers.get('content-security-policy'),/form-action 'none'/);

@@ -2,17 +2,13 @@ import { translate, translateFamily } from './i18n.js';
 import { createScentGuide, scentPath } from './scent-guide.js';
 import { createImpressions } from './fragrance-impressions.js';
 import { clearShopStorage, policyMarkup, policyTitle } from './store-policies.js';
+import { collection, productTitle } from './collections.js';
 
 const main = document.querySelector('main');
 const drawer = document.querySelector('#drawer');
 const searchDialog = document.querySelector('#search-dialog');
 const videoDialog = document.querySelector('#video-dialog');
 const toast = document.querySelector('#toast');
-const collection = {
-  decantes: { title:'Decantes', short:'1 a 10 ml e Travel size', description:'Experimente perfumes de grife, árabes, de nicho e outros importados, além da seleção Yusuf Bhai, em 1, 2, 5 ou 10 ml e Travel size.' },
-  dupes: { title:'Dupes', short:'Inspirações e perfumaria árabe', description:'Explore as interpretações da Yusuf Bhai, os perfumes brasileiros da Thera e a seleção árabe em frasco.' },
-  nichos: { title:'Nichos', short:'Frascos sob encomenda', description:'Perfumaria de nicho das nossas casas selecionadas e da votação da Fragrantica. Todos os frascos são sob encomenda.' },
-};
 const dupeSections = ['Yusuf Bhai','Árabes','Brasil'];
 const axes = [
   ['woody','Amadeirado'], ['amber','Ambarado'], ['floral','Floral'], ['spice','Especiado'],
@@ -284,7 +280,7 @@ function render() {
   const isScentGuide=section==='perfil-olfativo';
   const infoTitle=policyTitle(section,lang);
   const checkoutPage = stripeTest && section==='checkout';
-  const pageTitle=p?.name??(category?t(collection[category].title):isScentGuide?tr('Perfil olfativo','Scent profile'):infoTitle);
+  const pageTitle=p?productTitle(p,lang):(category?t(collection[category].title):isScentGuide?tr('Perfil olfativo','Scent profile'):section==='perfume'?t('Fragrância não encontrada'):infoTitle);
   document.title = pageTitle ? pageTitle+' · Best of Perfumary' : tr('Best of Perfumary · Decantes, Dupes e Nichos','Best of Perfumary · Decants, Dupes & Niche');
   if (checkoutPage) renderStripeReturn(id);
   else if (p) main.innerHTML=product(p);

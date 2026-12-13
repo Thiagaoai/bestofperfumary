@@ -5,6 +5,9 @@ import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { products, sources } from './data/catalog.mjs';
+import { translate } from './public/i18n.js';
+import { policyTitle } from './public/store-policies.js';
+import { collection, productTitle } from './public/collections.js';
 
 const deployed = process.env.BOP_DEPLOYMENT === '1';
 const preview = deployed || process.env.BOP_PREVIEW === '1';
@@ -29,7 +32,7 @@ const mime = {
   '.webp':'image/webp', '.png':'image/png', '.ico':'image/x-icon',
   '.woff2':'font/woff2', '.mp4':'video/mp4',
 };
-const publicFiles = new Set(['/fonts.css','/style.css','/store.js','/scent-guide.js','/fragrance-impressions.js','/store-policies.js','/i18n.js','/preferences.js','/favicon.ico']);
+const publicFiles = new Set(['/fonts.css','/style.css','/store.js','/scent-guide.js','/fragrance-impressions.js','/store-policies.js','/i18n.js','/preferences.js','/collections.js','/favicon.ico']);
 const lookup = db?.prepare('SELECT id, payload FROM requests WHERE request_key = ?');
 const insert = db?.prepare('INSERT INTO requests (id, request_key, created_at, payload) VALUES (?, ?, ?, ?) ON CONFLICT(request_key) DO NOTHING');
 const ordersPerMinute = 25;
@@ -43,10 +46,71 @@ function prepare(body, type, brotliQuality=5) {
 }
 const catalog = prepare(JSON.stringify({products,sources,preview,...(stripe ? {stripeTest:stripe.itemsForSale} : {})}), 'application/json; charset=utf-8',11);
 const textFiles = new Map();
+const siteOrigin = previewHost ? 'https://' + previewHost : null;
+const robots = prepare('User-agent: *\nAllow: /\n', 'text/plain; charset=utf-8');
+const homeHead = {
+  pt:{ title:'Best of Perfumary · Decantes, Dupes e Nichos', description:'Decantes de 1 a 10 ml, perfumes inspirados e frascos de nicho sob encomenda, com pirâmide olfativa e fonte das notas em cada ficha.' },
+  en:{ title:'Best of Perfumary · Decants, Dupes & Niche', description:'Decants from 1 to 10 ml, inspired fragrances and niche bottles by special order, with the scent pyramid and note sources on every page.' },
+};
 const heroPreloads = [
   '<link rel="preload" as="image" href="/assets/hero-mobile.webp" media="(width <= 480px)">',
   '<link rel="preload" as="image" href="/assets/hero.webp" media="(width > 480px)">',
 ].join('\n');
+
+const attr = value => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function productDescription(p, lang) {
+  const en = lang === 'en';
+  const offer = p.category === 'decantes' ? (en ? 'Decant in 1, 2, 5 and 10 ml and travel size.' : 'Decante de 1, 2, 5 e 10 ml e Travel size.')
+    : p.orderOnly ? (en ? 'Full bottle by special order.' : 'Frasco sob encomenda.') : (en ? 'Full bottle.' : 'Frasco inteiro.');
+  const inspired = p.reference ? (en ? ` Inspired by ${p.reference}.` : ` Inspirado em ${p.reference}.`) : '';
+  const notes = p.profile ? (en ? ' Scent pyramid, accords and note source on the page.' : ' Pirâmide olfativa, acordes e fonte das notas na ficha.') : '';
+  return `${p.name}, ${p.brand}.${inspired} ${offer}${notes}`;
+}
+
+// Title, description and status the server sends before JavaScript runs: crawlers and link previews (WhatsApp) read these.
+function pageHead(pathname, lang) {
+  const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
+  const [, section, id] = path.split('/');
+  const en = lang === 'en', suffix = ' · Best of Perfumary';
+  const head = { ...homeHead[lang], path, status:200, image:'/assets/hero.webp' };
+  if (section === 'perfume' || (section === 'perfil-olfativo' && id)) {
+    const p = byId.get(id);
+    if (!p) return { ...head, path:'/404', status:404, title:(en ? 'Fragrance not found' : 'Fragrância não encontrada') + suffix };
+    if (section === 'perfume') return { ...head, title:productTitle(p, lang) + suffix, description:productDescription(p, lang), image:p.image ?? head.image };
+  }
+  if (section === 'perfil-olfativo') return { ...head, title:(en ? 'Scent profile' : 'Perfil olfativo') + suffix };
+  if (Object.hasOwn(collection, section)) {
+    return { ...head, title:translate(lang, collection[section].title) + suffix, description:translate(lang, collection[section].description) };
+  }
+  const policy = policyTitle(section, lang);
+  return policy ? { ...head, title:policy + suffix } : head;
+}
+
+function withHead(page, head, lang) {
+  const url = siteOrigin + head.path;
+  const tags = [
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="Best of Perfumary">',
+    `<meta property="og:title" content="${attr(head.title)}">`,
+    `<meta property="og:description" content="${attr(head.description)}">`,
+    `<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'pt_BR'}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+    // ponytail: absolute URLs need the public host; without BOP_PREVIEW_HOST they are left out.
+    ...(siteOrigin && head.status === 200 ? [
+      `<link rel="canonical" href="${attr(url + (lang === 'en' ? '?lang=en' : ''))}">`,
+      `<link rel="alternate" hreflang="pt-BR" href="${attr(url)}">`,
+      `<link rel="alternate" hreflang="en" href="${attr(url + '?lang=en')}">`,
+      `<meta property="og:url" content="${attr(url + (lang === 'en' ? '?lang=en' : ''))}">`,
+      `<meta property="og:image" content="${attr(siteOrigin + head.image)}">`,
+    ] : []),
+  ].join('\n  ');
+  return page
+    .replace(/<html lang="pt-BR"/, () => `<html lang="${lang === 'en' ? 'en' : 'pt-BR'}"`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${attr(head.title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${attr(head.description)}">`)
+    .replace('</head>', () => '  ' + tags + '\n</head>');
+}
 
 function json(res, status, data) {
   res.writeHead(status, { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store' });
@@ -64,15 +128,15 @@ function chooseEncoding(value) {
   const br=weights.get('br')??0, gzip=weights.get('gzip')??0;
   return br>0 && br>=gzip ? 'br' : gzip>0 ? 'gzip' : 'raw';
 }
-function replyBuffer(req,res,prepared,cache) {
+function replyBuffer(req,res,prepared,cache,status=200) {
   const encoding=chooseEncoding(req.headers['accept-encoding']);
   const body=prepared[encoding], tag=prepared.tags[encoding];
   const headers={ 'Content-Type':prepared.type,'Cache-Control':cache,'ETag':tag,'Vary':'Accept-Encoding' };
   if(encoding!=='raw')headers['Content-Encoding']=encoding;
-  if(req.headers['if-none-match']?.split(',').some(v=>v.trim().replace(/^W\//,'')===tag||v.trim()==='*')){
+  if(status===200 && req.headers['if-none-match']?.split(',').some(v=>v.trim().replace(/^W\//,'')===tag||v.trim()==='*')){
     res.writeHead(304,headers);return res.end();
   }
-  res.writeHead(200,{...headers,'Content-Length':body.length});
+  res.writeHead(status,{...headers,'Content-Length':body.length});
   res.end(req.method==='HEAD'?undefined:body);
 }
 
@@ -132,7 +196,7 @@ async function order(req,res) {
   return json(res,201,{id:saved.id,status:'aguardando-cotacao'});
 }
 
-function staticFile(req,res,pathname) {
+function staticFile(req,res,pathname,lang) {
   const route=pathname==='/'||/^\/(decantes|dupes|nichos|faq|privacidade|termos|checkout\/(retorno|cancelado)|perfume\/[a-z0-9-]+|perfil-olfativo(?:\/[a-z0-9-]+)?)\/?$/.test(pathname);
   const asset=/^\/assets\/[a-z0-9-]+\.(webp|png|woff2|mp4|vtt)$/.test(pathname);
   if(pathname.startsWith('/checkout/') && !stripe)return json(res,404,{error:'Página não encontrada.'});
@@ -146,16 +210,17 @@ function staticFile(req,res,pathname) {
   const extension=extname(file),type=mime[extension];
   if(!type)return json(res,404,{error:'Página não encontrada.'});
   if(type.startsWith('text/') && extension!=='.vtt'){
-    const home=pathname==='/';
-    const cacheKey=home?'/':file;
+    const head=route?pageHead(pathname,lang):null;
+    const cacheKey=head?head.path+'|'+lang:file;
     const cached=textFiles.get(cacheKey),version=`${info.mtimeMs}/${info.size}`;
-    if(cached?.version===version)return replyBuffer(req,res,cached.prepared,'no-cache');
+    if(cached?.version===version)return replyBuffer(req,res,cached.prepared,'no-cache',head?.status);
     let body=readFileSync(file);
     if(route && preview)body=body.toString('utf8').replace('<html lang="pt-BR">','<html lang="pt-BR" data-preview="true">');
-    if(home)body=body.toString('utf8').replace('</head>',heroPreloads+'\n</head>');
+    if(head?.path==='/')body=body.toString('utf8').replace('</head>',heroPreloads+'\n</head>');
+    if(head)body=withHead(body.toString('utf8'),head,lang);
     const prepared=prepare(body,type);
     textFiles.set(cacheKey,{version,prepared});
-    return replyBuffer(req,res,prepared,'no-cache');
+    return replyBuffer(req,res,prepared,'no-cache',head?.status);
   }
   const {size,mtimeMs}=info, tag=`"${size.toString(16)}-${Math.floor(mtimeMs).toString(16)}"`;
   const headers={'Content-Type':type,'Accept-Ranges':'bytes','Cache-Control':asset?'public, max-age=86400':'no-cache','ETag':tag};
@@ -229,7 +294,8 @@ const server = createServer({
       if(preview||stripe)return json(res,403,{error:'Este ambiente permite apenas simular um pedido.'});
       return await order(req,res);
     }
-    if(req.method==='GET'||req.method==='HEAD')return staticFile(req,res,pathname);
+    if(pathname==='/robots.txt'&&(req.method==='GET'||req.method==='HEAD'))return replyBuffer(req,res,robots,'public, max-age=3600');
+    if(req.method==='GET'||req.method==='HEAD')return staticFile(req,res,pathname,url.searchParams.get('lang')==='en'?'en':'pt');
     return json(res,405,{error:'Método não permitido.'});
   } catch(error){
     if(!res.headersSent)json(res,error instanceof URIError?400:500,{error:'Não foi possível concluir a ação.'});

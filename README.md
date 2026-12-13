@@ -86,3 +86,5 @@ O [guia do Stripe Checkout](STRIPE.md) documenta o Sandbox local, a verificaçã
 ## Publicar no Dokploy
 
 A [configuração para Dokploy](DOKPLOY.md) inclui Dockerfile, Compose, healthcheck, teste da vitrine e procedimento de rollback. Veja a [auditoria final e o mapa de melhorias](AUDITORIA.md).
+
+As tarefas abertas, por prioridade, estão em [PENDENCIAS.md](PENDENCIAS.md).
