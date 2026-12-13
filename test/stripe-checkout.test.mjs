@@ -11,6 +11,9 @@ import { createStripeCheckout, stripeSandbox } from '../stripe-checkout.mjs';
 const secret = 'whsec_fixture';
 const origin = 'http://127.0.0.1:4173';
 const item = {id:'decant-yb-promise', variant:'1', quantity:2};
+// Prices come from the catalog database: 1 ml and 2 ml priced, 5 ml priced but sold out, the rest unpriced.
+const catalog = products.map(p => p.id !== 'decant-yb-promise' ? p : {...p, variants:p.variants.map(v => (
+  {...v, ...{'1':{priceCents:1900}, '2':{priceCents:2900}, '5':{priceCents:3900, soldOut:true}}[v.id]}))});
 
 async function fixture(t) {
   const directory = await mkdtemp(join(tmpdir(),'bop-stripe-test-'));
@@ -45,7 +48,7 @@ async function fixture(t) {
       },
     }},
   };
-  const app = createStripeCheckout({stripe,webhookSecret:secret,databasePath,products});
+  const app = createStripeCheckout({stripe,webhookSecret:secret,databasePath,catalog:()=>catalog});
   t.after(async()=>{app.close();await rm(directory,{recursive:true,force:true});});
   const invoke = async (handler, payload, headers) => {
     const response = {headers:{},setHeader(k,v){this.headers[k]=v;}};
@@ -69,13 +72,12 @@ test('Stripe sandbox validates basket, origin, session response, rate, and keeps
   const f = await fixture(t);
   const attempt = randomUUID();
   const input = {attempt,lang:'pt',items:[{...item,priceCents:1}]};
-  assert.deepEqual(f.app.itemsForSale,{'decant-yb-promise':{'1':1900,'2':2900}});
   assert.equal((await stat(f.databasePath)).mode & 0o777,0o600);
   assert.equal((await f.create(input,{})).status,403);
   assert.equal((await f.create(input,{origin,'sec-fetch-site':'same-site'})).status,403);
   for (const items of [
     [], [item,item], [{...item,quantity:0}],[{...item,quantity:11}],[{...item,quantity:'2'}],
-    [{...item,variant:'5'}],[{...item,id:'yb-promise',variant:'bottle'}],[{...item,id:'toString'}],
+    [{...item,variant:'5'}],[{...item,variant:'10'}],[{...item,id:'yb-promise',variant:'bottle'}],[{...item,id:'toString'}],
     [...Array(21).fill(item)],[{...item,id:products.find(p=>p.orderOnly).id,variant:'bottle'}],
   ]) assert.equal((await f.create({...input,items})).status,400);
   const [created, same] = await Promise.all([f.create(input),f.create(input)]);
@@ -85,7 +87,7 @@ test('Stripe sandbox validates basket, origin, session response, rate, and keeps
   const [{body}] = [...f.calls.values()];
   assert.equal(body.locale,'pt-BR');
   assert.equal(body.currency,'brl');
-  assert.deepEqual(body.payment_method_types,['card']);
+  assert.deepEqual(body.payment_method_types,['card','pix']);
   assert.equal(body.line_items[0].price_data.unit_amount,1900);
   assert.equal(body.line_items[0].quantity,2);
   assert.equal(body.shipping_address_collection,undefined);
@@ -148,8 +150,25 @@ test('Stripe confirmation checks raw signature, current session, amount, currenc
 });
 
 test('Stripe refuses live configuration and defaults to off',()=>{
-  assert.equal(stripeSandbox({},products),null);
-  assert.equal(stripeSandbox({BOP_STRIPE_MODE:'off'},products),null);
-  assert.throws(()=>stripeSandbox({BOP_STRIPE_MODE:'live'},products),/ambiente de teste/);
-  assert.throws(()=>stripeSandbox({BOP_STRIPE_MODE:'test',BOP_STRIPE_KEY:'sk_live_fixture',BOP_STRIPE_WEBHOOK_SECRET:'whsec_fixture'},products),/ambiente de teste/);
+  assert.equal(stripeSandbox({},()=>products),null);
+  assert.equal(stripeSandbox({BOP_STRIPE_MODE:'off'},()=>products),null);
+  assert.throws(()=>stripeSandbox({BOP_STRIPE_MODE:'live'},()=>products),/ambiente de teste/);
+  assert.throws(()=>stripeSandbox({BOP_STRIPE_MODE:'test',BOP_STRIPE_KEY:'sk_live_fixture',BOP_STRIPE_WEBHOOK_SECRET:'whsec_fixture'},()=>products),/ambiente de teste/);
+});
+
+test('Pix stays pending after checkout and settles on the async payment events',async t=>{
+  const f = await fixture(t);
+  for (const [type, outcome] of [['checkout.session.async_payment_succeeded','paid'],['checkout.session.async_payment_failed','failed']]) {
+    await f.create({attempt:randomUUID(),lang:'pt',items:[item]});
+    const session = [...f.sessions.values()].at(-1);
+    const reference = session.client_reference_id;
+    session.status='complete';
+    assert.equal((await f.send(session,'checkout.session.completed')).status,200);
+    assert.equal(f.app.status(reference),'pending');
+    if (outcome==='paid') session.payment_status='paid';
+    assert.equal((await f.send(session,type)).status,200);
+    assert.equal(f.app.status(reference),outcome);
+    assert.equal((await f.send(session,'checkout.session.async_payment_succeeded')).status,200);
+    assert.equal(f.app.status(reference),outcome);
+  }
 });

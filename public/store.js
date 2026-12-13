@@ -366,13 +366,16 @@ function renderStripeReturn(page) {
         paid:tr('A Stripe confirmou o pagamento de teste. Nenhum valor real foi cobrado.','Stripe confirmed the test payment. No real funds were charged.'),
         pending:tr('Aguardando a confirmação da Stripe. Você pode verificar novamente.','Waiting for Stripe confirmation. You can check again.'),
         expired:tr('A sessão de teste expirou.','The test session expired.'),
+        failed:tr('O Pix de teste não foi concluído. Sua sacola continua salva.','The test Pix payment did not go through. Your bag is still saved.'),
       };
       status.textContent=Object.hasOwn(messages,value)?messages[value]:unknown;
     }).catch(()=>{status.textContent=unknown;});
 }
 
+// Same rule as the server: priced, at least R$ 1, not made to order, not sold out.
 function stripeCartPrice(line) {
-  return stripeTest?.[line.id]?.[line.variant];
+  const p=productMap.get(line.id), v=p?.variants.find(v=>v.id===line.variant);
+  return stripeTest && v && !p.orderOnly && !v.soldOut && v.priceCents>=100 ? v.priceCents : undefined;
 }
 
 async function startStripeTest(button) {
@@ -436,7 +439,7 @@ function renderCart(contact={}) {
     ${preview ? `<button class="button gold" type="button" data-demo-order>${t('Simular pedido')}</button>` :
       stripeTest ? `<p class="cart-message">${testEligible
         ? tr('Total fictício em BRL: ','Fictitious total in BRL: ')+price(testSubtotal)+'. '+tr('Use apenas dados fictícios na Stripe.','Use only fictitious information on Stripe.')
-        : tr('Para este teste, use apenas decantes Promise da Yusuf Bhai de 1 ou 2 ml.','For this test, use only Yusuf Bhai Promise decants in 1 or 2 ml.')}</p>
+        : tr('Para pagar na Stripe, todos os itens precisam ter preço e estar disponíveis. Frascos sob encomenda ficam de fora.','To pay with Stripe, every item needs a price and must be available. Made-to-order bottles are not included.')}</p>
       ${testEligible?`<button class="button gold" type="button" data-stripe-test>${tr('Pagar em modo teste na Stripe','Pay in Stripe test mode')}</button><p class="muted" data-stripe-status role="status"></p>`:''}` :
       `<form class="order-form" id="order-form">
       <label>${t('Nome')} <input class="field" name="name" autocomplete="name" value="${html(contact.name)}" required minlength="2" maxlength="100"></label>

@@ -257,7 +257,7 @@ test('Stripe HTTP routes are local, bounded and private',async t=>{
   const {get,origin,database}=await start(t,false,'test');
   const post=(route,body,headers={})=>get(route,{method:'POST',
     headers:{'Content-Type':'application/json',...headers},body});
-  assert.deepEqual((await (await get('/api/catalog')).json()).stripeTest,{'decant-yb-promise':{'1':1900,'2':2900}});
+  assert.equal((await (await get('/api/catalog')).json()).stripeTest,true);
   assert.equal((await get('/checkout/retorno')).status,200);
   assert.match(await (await get('/?lang=en')).text(),/data-mode="stripe">Stripe test mode/);
   assert.equal((await get('/checkout/cancelado')).status,200);

@@ -4,14 +4,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import Stripe from 'stripe';
 
-const testPrices = {'decant-yb-promise': {'1': 1900, '2': 2900}};
 const currency = 'brl';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const sessionId = /^cs_test_[a-zA-Z0-9]+$/;
-const acceptedEvents = new Set(['checkout.session.completed', 'checkout.session.expired']);
+const acceptedEvents = new Set(['checkout.session.completed', 'checkout.session.expired',
+  'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed']);
 const defaultDatabase = fileURLToPath(new URL('./data/stripe-test.sqlite', import.meta.url));
 
-export function stripeSandbox(env, products) {
+export function stripeSandbox(env, catalog) {
   if (env.BOP_STRIPE_MODE === undefined || env.BOP_STRIPE_MODE === 'off') return null;
   if (env.BOP_STRIPE_MODE !== 'test' || !/^(?:sk|rk)_test_[a-zA-Z0-9]+$/.test(env.BOP_STRIPE_KEY ?? '') ||
       !/^whsec_[a-zA-Z0-9]+$/.test(env.BOP_STRIPE_WEBHOOK_SECRET ?? '')) {
@@ -21,26 +21,18 @@ export function stripeSandbox(env, products) {
     stripe: new Stripe(env.BOP_STRIPE_KEY, { timeout: 8000, maxNetworkRetries: 1, telemetry: false }),
     webhookSecret: env.BOP_STRIPE_WEBHOOK_SECRET,
     databasePath: env.BOP_STRIPE_DB_FILE ?? defaultDatabase,
-    products,
+    catalog,
   });
 }
 
-export function createStripeCheckout({stripe, webhookSecret, databasePath, products}) {
-  const byId = new Map(products.map(p => [p.id, p]));
-  const itemsForSale = {};
-  for (const [id, prices] of Object.entries(testPrices)) {
-    const product = byId.get(id);
-    if (!product || product.orderOnly || Object.keys(prices).some(id => !product.variants.some(v => v.id === id))) {
-      throw Error('Stripe: produto de teste inválido.');
-    }
-    itemsForSale[id] = prices;
-  }
+// catalog() returns the store's current products, so the prices charged are the ones set in /admin.
+export function createStripeCheckout({stripe, webhookSecret, databasePath, catalog}) {
   const db = new DatabaseSync(databasePath);
   chmodSync(databasePath, 0o600);
   db.exec(`
     PRAGMA busy_timeout = 3000;
     PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS stripe_checkout_test (
+    CREATE TABLE IF NOT EXISTS stripe_test_orders (
       id TEXT PRIMARY KEY,
       attempt TEXT NOT NULL UNIQUE,
       cart TEXT NOT NULL,
@@ -48,16 +40,16 @@ export function createStripeCheckout({stripe, webhookSecret, databasePath, produ
       total INTEGER NOT NULL,
       expires_at INTEGER NOT NULL,
       session_id TEXT UNIQUE,
-      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','expired'))
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','expired','failed'))
     ) STRICT;
   `);
-  const insert = db.prepare(`INSERT INTO stripe_checkout_test
+  const insert = db.prepare(`INSERT INTO stripe_test_orders
     (id,attempt,cart,locale,total,expires_at) VALUES (?,?,?,?,?,?) ON CONFLICT(attempt) DO NOTHING`);
-  const findAttempt = db.prepare('SELECT * FROM stripe_checkout_test WHERE attempt = ?');
-  const findOrder = db.prepare('SELECT status FROM stripe_checkout_test WHERE id = ?');
-  const findSession = db.prepare('SELECT * FROM stripe_checkout_test WHERE session_id = ?');
-  const attach = db.prepare('UPDATE stripe_checkout_test SET session_id = ? WHERE id = ? AND session_id IS NULL');
-  const transition = db.prepare("UPDATE stripe_checkout_test SET status = ? WHERE id = ? AND status = 'pending'");
+  const findAttempt = db.prepare('SELECT * FROM stripe_test_orders WHERE attempt = ?');
+  const findOrder = db.prepare('SELECT status FROM stripe_test_orders WHERE id = ?');
+  const findSession = db.prepare('SELECT * FROM stripe_test_orders WHERE session_id = ?');
+  const attach = db.prepare('UPDATE stripe_test_orders SET session_id = ? WHERE id = ? AND session_id IS NULL');
+  const transition = db.prepare("UPDATE stripe_test_orders SET status = ? WHERE id = ? AND status = 'pending'");
   const logFailure = code => console.error('Stripe test checkout:',code);
   let windowEnd = 0;
   let attempts = 0;
@@ -84,12 +76,13 @@ export function createStripeCheckout({stripe, webhookSecret, databasePath, produ
         !Array.isArray(input.items) || !input.items.length || input.items.length > 20) {
       return json(res, 400, {error:'cart'});
     }
+    const byId = new Map(catalog().map(p => [p.id, p]));
     const seen = new Set();
     const lines = [];
     for (const row of input.items) {
       const product = typeof row?.id === 'string' ? byId.get(row.id) : undefined;
       const variant = product?.variants.find(v => v.id === row.variant);
-      const cents = variant && !product.orderOnly && itemsForSale[product.id]?.[variant.id];
+      const cents = variant && !product.orderOnly && !variant.soldOut && variant.priceCents;
       const sku = `${product?.id}:${variant?.id}`;
       if (!Number.isSafeInteger(cents) || cents < 100 || seen.has(sku) ||
           !Number.isInteger(row.quantity) || row.quantity < 1 || row.quantity > 10) {
@@ -117,7 +110,7 @@ export function createStripeCheckout({stripe, webhookSecret, databasePath, produ
         await stripe.checkout.sessions.create({
           mode:'payment',
           locale:order.locale === 'pt' ? 'pt-BR' : 'en',
-          payment_method_types:['card'],
+          payment_method_types:['card','pix'],
           currency,
           adaptive_pricing:{enabled:false},
           expires_at:order.expires_at,
@@ -175,6 +168,9 @@ export function createStripeCheckout({stripe, webhookSecret, databasePath, produ
       transition.run('paid', order.id);
     } else if (session.payment_status === 'unpaid' && session.status === 'expired') {
       transition.run('expired', order.id);
+    } else if (session.payment_status === 'unpaid' && session.status === 'complete') {
+      // Pix: the customer finished Checkout but the bank transfer is still to come, or it failed.
+      if (event.type === 'checkout.session.async_payment_failed') transition.run('failed', order.id);
     } else {
       return json(res, 503, {error:'pending'});
     }
@@ -182,7 +178,7 @@ export function createStripeCheckout({stripe, webhookSecret, databasePath, produ
   }
 
   return {
-    itemsForSale, create, webhook,
+    create, webhook,
     status(id) {
       return uuid.test(id) ? findOrder.get(id)?.status : undefined;
     },

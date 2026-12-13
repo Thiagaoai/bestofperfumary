@@ -29,7 +29,7 @@ mkdirSync(uploadDir, { recursive: true });
 const uploadRoot = realpathSync(uploadDir);
 const store = openStore(storeFile, { seed: products });
 const stripe = !preview && process.env.BOP_STRIPE_MODE && process.env.BOP_STRIPE_MODE !== 'off'
-  ? (await import('./stripe-checkout.mjs')).stripeSandbox(process.env, store.catalog()) : null;
+  ? (await import('./stripe-checkout.mjs')).stripeSandbox(process.env, () => current().products) : null;
 const db = preview || stripe ? null : (await import('./data/orders.mjs')).db;
 const publicDir = realpathSync(fileURLToPath(new URL('./public', import.meta.url)));
 const mime = {
@@ -60,7 +60,7 @@ function current() {
   if (changeMark !== catalogChangeMark) {
     const products = store.catalog();
     const byId = new Map(products.map(p => [p.id, p]));
-    const body = JSON.stringify({ products, sources, preview, ...(stripe ? { stripeTest: stripe.itemsForSale } : {}) });
+    const body = JSON.stringify({ products, sources, preview, ...(stripe ? { stripeTest: true } : {}) });
     const prepared = prepare(body, 'application/json; charset=utf-8', 11);
     catalogSnapshot = { products, byId, prepared };
     catalogChangeMark = changeMark;

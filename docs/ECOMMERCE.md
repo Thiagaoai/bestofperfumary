@@ -82,6 +82,19 @@ Pix e boleto são pagamentos assíncronos. O pedido só pode ser liberado com `c
 | 3. Operação | Pedidos no painel, etiquetas, reembolso, NF-e e segundo fator no login. | Contador (regime, NCM, CFOP, certificado A1) e escolha da API de NF-e. |
 | 4. Produção | Domínio, fim da prévia, sitemap, backups externos e conformidade. | Domínio, CNPJ na página e revisão jurídica. |
 
+## Decisão de 13/12/2026: conta Stripe
+
+A fase 2 começa com a conta Stripe da **Dockplusai**, aberta nos Estados Unidos, só em modo de teste. Gustavo pretende trocar para uma conta da Best of Perfumary no Brasil antes de vender. O que muda com cada conta:
+
+| | Dockplusai (EUA), em uso agora | Conta no Brasil, para vender |
+|---|---|---|
+| Cartão | Sim, em BRL, com conversão para dólar | Sim, recebe em reais |
+| Pix | Sim, já habilitado, com repasse em dólar | Sim, recebe em reais |
+| Boleto | Não, porque exige empresa com sede no Brasil | Sim |
+| NF-e e CNPJ na loja | Não | Sim, com o CNPJ do vendedor |
+
+A troca de conta exige só novas chaves e um novo segredo de webhook. O código não depende da conta.
+
 ## Decisões em aberto
 
 1. **Estoque de decante.** A fase 1 conta unidades por formato, o padrão de e-commerce. Outra opção é controlar os ml do frasco aberto, em que cada venda de 5 ml desconta 5 ml do perfume. A segunda reflete melhor o fracionamento e pode ser acrescentada sem refazer a fase 1.
