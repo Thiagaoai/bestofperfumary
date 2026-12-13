@@ -87,6 +87,12 @@ function pageHead(pathname, lang) {
   return policy ? { ...head, title:policy + suffix } : head;
 }
 
+function modeBanner(lang) {
+  const text = stripe ? (lang === 'en' ? 'Stripe test mode · no real charges' : 'Stripe em modo teste · sem cobrança real')
+    : translate(lang, 'Prévia da loja · pedidos de demonstração');
+  return `<div class="preview-banner" data-mode="${stripe ? 'stripe' : 'preview'}">${text}</div>`;
+}
+
 function withHead(page, head, lang) {
   const url = siteOrigin + head.path;
   const tags = [
@@ -216,6 +222,8 @@ function staticFile(req,res,pathname,lang) {
     if(cached?.version===version)return replyBuffer(req,res,cached.prepared,'no-cache',head?.status);
     let body=readFileSync(file);
     if(route && preview)body=body.toString('utf8').replace('<html lang="pt-BR">','<html lang="pt-BR" data-preview="true">');
+    // The banner comes with the HTML: inserted after the catalog loads, it pushed the page down (CLS).
+    if(route && (preview||stripe))body=body.toString('utf8').replace('</header>',()=>'</header>\n  '+modeBanner(lang));
     if(head?.path==='/')body=body.toString('utf8').replace('</head>',heroPreloads+'\n</head>');
     if(head)body=withHead(body.toString('utf8'),head,lang);
     const prepared=prepare(body,type);

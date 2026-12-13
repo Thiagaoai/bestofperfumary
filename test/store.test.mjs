@@ -154,6 +154,7 @@ test('catalog, every product route, media, translations and preview separation',
   assert.match(promise,/<meta property="og:image" content="https:\/\/preview\.example\.test\/assets\/yb\.png">/);
   assert.match(promise,/<link rel="canonical" href="https:\/\/preview\.example\.test\/perfume\/yb-promise">/);
   assert.equal(promise.match(/<title>/g).length,1);
+  assert.match(promise,/<\/header>\s*<div class="preview-banner" data-mode="preview">Prévia da loja/);
   const promiseEn=await (await get('/perfume/decant-yb-promise?lang=en')).text();
   assert.match(promiseEn,/<html lang="en" data-preview="true">/);
   assert.match(promiseEn,/<title>YB Promise decant · Yusuf Bhai · Best of Perfumary<\/title>/);
@@ -182,6 +183,7 @@ test('catalog, every product route, media, translations and preview separation',
 
 test('local checkout validates, is idempotent, and leaves order data private',async t=>{
   const {get,origin,database}=await start(t,false);
+  assert.doesNotMatch(await (await get('/')).text(),/preview-banner/);
   const form={name:'Teste editorial',email:'qa@example.test',key:'checkout-demo-fixture-a',items:[{id:'aventus',variant:'travel',quantity:2}]};
   const submit=(value,headers={})=>get('/api/requests',{method:'POST',
     headers:{'Content-Type':'application/json',Origin:origin,...headers},body:JSON.stringify(value)});
@@ -226,6 +228,7 @@ test('Stripe HTTP routes are local, bounded and private',async t=>{
     headers:{'Content-Type':'application/json',...headers},body});
   assert.deepEqual((await (await get('/api/catalog')).json()).stripeTest,{'decant-yb-promise':{'1':1900,'2':2900}});
   assert.equal((await get('/checkout/retorno')).status,200);
+  assert.match(await (await get('/?lang=en')).text(),/data-mode="stripe">Stripe test mode/);
   assert.equal((await get('/checkout/cancelado')).status,200);
   assert.equal((await post('/api/requests','{}',{Origin:origin})).status,403);
   assert.equal((await post('/api/stripe/checkout','{}')).status,403);

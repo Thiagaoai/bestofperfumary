@@ -11,6 +11,9 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
 - [x] Título da aba das fichas com a marca e o formato: "Decante Aventus · Creed · Best of Perfumary". O módulo `public/collections.js` é compartilhado entre o servidor e o navegador.
 - [x] Descrição padrão da loja sem "assinatura olfativa".
 - [x] Testes novos em `test/store.test.mjs` para títulos, `og:`, 404 e `robots.txt`.
+- [x] Deslocamento de layout em /decantes no celular caiu de 0,894 para 0 (medido com 4G lento e CPU 4x). A faixa da prévia agora vem no HTML do servidor, e não depois do catálogo, e o conteúdo principal tem altura mínima de uma tela.
+- [x] Ordem dos títulos no catálogo: o contador de resultados virou `h2`, com o mesmo visual.
+- [x] Texto da home reescrito pelas regras de redação. Título: "Teste o perfume em decante antes de comprar o frasco." Subtítulo com o número de decantes, calculado do catálogo. Saíram "Encontre sua assinatura.", "Haute Parfumerie", "O que combina com você?" e "Para começar".
 
 ## Alta: antes de vender
 
@@ -25,15 +28,12 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
 
 ## Média: SEO e desempenho
 
-- [ ] **Deslocamento de layout (CLS 0,894 em /decantes, celular).** A página mostra "Carregando o acervo…" e depois troca pelo catálogo inteiro, o que empurra o rodapé. Reservar a altura do conteúdo ou mostrar cartões vazios no lugar. O limite do Google para "bom" é 0,1.
 - [ ] **`og:image` em WebP.** WhatsApp e outras redes podem não exibir WebP na prévia do link. Gerar JPG de 1200 × 630, pelo menos para a home e para os destaques.
 - [ ] **Conteúdo só com JavaScript.** O Google renderiza, mas outros buscadores e assistentes de IA leem só o HTML. Avaliar entregar do servidor o texto principal da ficha (nome, marca, formatos e notas).
-- [ ] **Ordem dos títulos.** No catálogo, os cartões usam `h3` logo depois do `h1`, sem `h2` (Lighthouse, acessibilidade 98).
 
 ## Média: design e texto
 
 - [ ] **Acentos da fonte dos títulos.** A Cormorant Garamond (versão 4.001, a mesma do Google Fonts) desenha o acento das minúsculas alto e fino (ê, â, ô, é, ã). Em títulos grandes em português ele parece solto: "você", "fragrância", "Pirâmide". Não é defeito do arquivo, é o desenho da fonte. Decisão de marca: manter, ou trocar a fonte dos títulos. Na EB Garamond, por exemplo, o acento vai de 455 a 648 unidades; na Cormorant, de 471 a 730.
-- [ ] **Texto da home fora das regras de redação.** "Encontre sua assinatura." é slogan, e "perfumes de nicho para guardar na memória" é enchimento. Reescrever com produto e fato concreto. Strings em `public/store.js` (função `home`) e `public/i18n.js`.
 - [ ] **Pontos fortes e de atenção.** São gerados por modelo em `public/fragrance-impressions.js` e trazem maiúscula no meio da frase ("Se Maçã costuma incomodar você…", "quem busca Rosa turca"). Passar as notas para minúscula dentro da frase e revisar os modelos genéricos.
 - [ ] **Dupes no celular.** O primeiro produto só aparece depois de quase duas telas de banner e filtros. Os filtros "Designer" e "Nicho" se misturam com as prateleiras Yusuf Bhai, Árabes e Brasil. Compactar o topo e rever os filtros.
 - [ ] **Fotos com fundo branco ou claro** (Blue Talisman, Aventus) destoam dos cartões escuros. Padronizar o fundo.

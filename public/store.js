@@ -71,12 +71,13 @@ function card(p) {
 
 function home() {
   const shortlist = ['yb-promise','aventus','blue-talisman-extrait','yb-imagination'].map(id=>productMap.get(id)).filter(Boolean);
+  const decants = products.filter(p=>p.category==='decantes').length;
   return `<section class="hero" aria-labelledby="hero-title">
     <picture><source media="(max-width: 480px)" srcset="/assets/hero-mobile.webp"><img class="hero-image" src="/assets/hero.webp" alt="" fetchpriority="high" width="1600" height="900"></picture>
     <div class="wrap hero-content">
-      <p class="kicker">Haute Parfumerie</p>
-      <h1 id="hero-title">${t('Encontre sua')}<br><em>${t('assinatura.')}</em></h1>
-      <p>${t('Decantes para descobrir, interpretações para explorar e perfumes de nicho para guardar na memória.')}</p>
+      <p class="kicker">${tr('Loja de decantes e perfumes','Decant and fragrance shop')}</p>
+      <h1 id="hero-title">${tr('Teste o perfume em decante','Try the fragrance as a decant')} <em>${tr('antes de comprar o frasco.','before you buy the bottle.')}</em></h1>
+      <p>${tr(`${decants} perfumes em decante de 1, 2, 5 e 10 ml e Travel size. Cada ficha traz a pirâmide olfativa e a fonte das notas.`,`${decants} fragrances as decants in 1, 2, 5 and 10 ml and travel size. Every page shows the scent pyramid and the source of the notes.`)}</p>
       <div class="actions">
         <a class="button gold" href="/decantes" data-route>${t('Explorar decantes')} <span aria-hidden="true">↗</span></a>
         <button class="button" type="button" data-video><span class="play-icon" aria-hidden="true">▶</span> ${t('Ver o filme Promise')}</button>
@@ -87,11 +88,11 @@ function home() {
     ${Object.entries(collection).map(([key,c])=>`<a class="collection-link" data-route href="/${key}"><span class="collection-name">${t(c.title)}</span><small>${t(c.short)}</small><span class="arrow" aria-hidden="true">↗</span></a>`).join('')}
   </nav></div>
   <section class="wrap scent-entry" aria-labelledby="scent-entry-title">
-    <div><p class="kicker">${tr('Descoberta olfativa','Scent discovery')}</p><h2 id="scent-entry-title">${tr('O que combina com você?','What suits you?')}</h2></div>
+    <div><p class="kicker">${tr('Perfil olfativo','Scent profile')}</p><h2 id="scent-entry-title">${tr('5 perguntas para achar os perfumes do seu gosto','Answer 5 questions to find fragrances you will like')}</h2></div>
     <a href="${scentPath}" class="button gold" data-route>${tr('Fazer o teste olfativo','Take the scent quiz')} <span aria-hidden="true">↗</span></a>
   </section>
   <section class="wrap section">
-    <div class="section-heading"><div><p class="kicker">${t('Seleção da casa')}</p><h2>${t('Para começar')}</h2></div><a class="inline-link" data-route href="/decantes">${t('Ver decantes')}</a></div>
+    <div class="section-heading"><div><p class="kicker">${t('Seleção da casa')}</p><h2>${tr('Destaques das três coleções','Highlights from the three collections')}</h2></div><a class="inline-link" data-route href="/decantes">${t('Ver decantes')}</a></div>
     <div class="product-grid featured-grid">${shortlist.map(card).join('')}</div>
   </section>
   <section class="wrap film-section" aria-labelledby="film-title">
@@ -136,7 +137,7 @@ function catalog(category) {
         <option value="brand" ${filters.sort==='brand'?'selected':''}>${t('Marca A–Z')}</option>
       </select>
     </div>
-    <p id="catalog-count" class="catalog-description" role="status"></p>
+    <div role="status"><h2 id="catalog-count" class="catalog-description"></h2></div>
     <div id="catalog-grid" class="${grouped?'catalog-shelves':'product-grid'}"></div>
   </section>`;
 }
@@ -247,7 +248,7 @@ function localizeHeader() {
   document.querySelectorAll('[data-i18n-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nLabel)));
   document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===lang)));
   const banner=document.querySelector('.preview-banner');
-  if (banner) banner.textContent=stripeTest?tr('Stripe em modo teste · sem cobrança real','Stripe test mode · no real charges'):t('Prévia da loja · pedidos de demonstração');
+  if (banner) banner.textContent=banner.dataset.mode==='stripe'?tr('Stripe em modo teste · sem cobrança real','Stripe test mode · no real charges'):t('Prévia da loja · pedidos de demonstração');
   updateThemeControl();
 }
 function setLanguage(next) {
@@ -598,12 +599,6 @@ try {
   const response=await fetch('/api/catalog');
   if(!response.ok)throw Error('catálogo');
   ({products,sources,preview=false,stripeTest}=await response.json());
-  if (preview || stripeTest) {
-    const banner=document.createElement('div');
-    banner.className='preview-banner';
-    banner.textContent=stripeTest?tr('Stripe em modo teste · sem cobrança real','Stripe test mode · no real charges'):t('Prévia da loja · pedidos de demonstração');
-    document.querySelector('.header').after(banner);
-  }
   productMap=new Map(products.map(p=>[p.id,p]));
   try {
     const saved=JSON.parse(localStorage.getItem('bop-cart-v1')??'[]');

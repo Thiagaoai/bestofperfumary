@@ -107,6 +107,8 @@ em{color:#e0bd8a;font-weight:500}
 .filters button[aria-pressed="true"],.filters button:hover{color:#1c130c;background:var(--gold);border-color:var(--gold)}
 .sort-control{width:auto;min-width:127px;font-size:12px}
 .catalog-description{padding:16px 0;color:var(--muted);font-size:13px}
+/* The result count is the h2 above the cards (heading order), styled as body text. */
+h2.catalog-description{font:13px/1.55 var(--sans);letter-spacing:0}
 .catalog-shelves{display:grid;gap:clamp(32px,5vw,58px)}
 .catalog-shelf h2{margin-bottom:18px;padding-bottom:11px;border-bottom:1px solid var(--line);font-size:clamp(26px,4vw,38px)}
 .empty{padding:40px;background:#1a1612;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
@@ -243,6 +245,7 @@ dialog::backdrop{background:#0b0908b9;backdrop-filter:blur(5px)}
 .order-badge{display:inline-block;color:var(--gold);font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:3px 8px}
 .order-note{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:13px}
 #main:focus{outline:none}
+#main{min-height:100vh;min-height:100svh}
 
 :root[data-theme="light"]{color-scheme:light;--ink:#f9f4eb;--panel:#fffaf2;--warm:#efe4d5;--line:#dcccba;--cream:#271d14;--muted:#624f3e;--gold:#795021;--gold-dark:#8a6033;--radar-grid:#ac9277;--radar-label:#513b25;--radar-line:#855421;--radar-fill:#bb8b53}
 :root[data-theme="light"] .header{background:#faf5eef9;border-bottom-color:#d8c9b7}
