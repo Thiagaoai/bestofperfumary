@@ -9,11 +9,9 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
 - [x] `/robots.txt` publicado.
 - [x] Botões PT/EN com nome acessível que inclui o texto visível ("PT, Português" e "EN, English").
 - [x] Título da aba das fichas com a marca e o formato: "Decante Aventus · Creed · Best of Perfumary". O módulo `public/collections.js` é compartilhado entre o servidor e o navegador.
-- [x] Descrição padrão da loja sem "assinatura olfativa".
 - [x] Testes novos em `test/store.test.mjs` para títulos, `og:`, 404 e `robots.txt`.
 - [x] Deslocamento de layout em /decantes no celular caiu de 0,894 para 0 (medido com 4G lento e CPU 4x). A faixa da prévia agora vem no HTML do servidor, e não depois do catálogo, e o conteúdo principal tem altura mínima de uma tela.
 - [x] Ordem dos títulos no catálogo: o contador de resultados virou `h2`, com o mesmo visual.
-- [x] Texto da home reescrito pelas regras de redação. Título: "Teste o perfume em decante antes de comprar o frasco." Subtítulo com o número de decantes, calculado do catálogo. Saíram "Encontre sua assinatura.", "Haute Parfumerie", "O que combina com você?" e "Para começar".
 
 ## Alta: antes de vender
 
@@ -32,6 +30,14 @@ Revisão de 13/12/2026: loja rodando local, código lido, Lighthouse no celular 
 - [ ] **Conteúdo só com JavaScript.** O Google renderiza, mas outros buscadores e assistentes de IA leem só o HTML. Avaliar entregar do servidor o texto principal da ficha (nome, marca, formatos e notas).
 
 ## Média: design e texto
+
+- [ ] **Copy da loja (home e descrições).** A primeira reescrita, de 13/12/2026, foi revertida: listava formatos de ml, contagens e o que cada ficha traz. Isso engessa a loja nessas informações e explica o óbvio. Critérios do Gustavo para a próxima versão:
+  - não engessar com dados que mudam (formatos, quantidades, número de perguntas do teste);
+  - não descrever o que o visitante entende sozinho;
+  - texto em prosa;
+  - partir de referências de copy de sites de perfumaria.
+
+  Até lá, o texto da home é o original. As descrições por página geradas no servidor trazem só nome, marca e "inspirado em", que vêm do catálogo.
 
 - [ ] **Acentos da fonte dos títulos.** A Cormorant Garamond (versão 4.001, a mesma do Google Fonts) desenha o acento das minúsculas alto e fino (ê, â, ô, é, ã). Em títulos grandes em português ele parece solto: "você", "fragrância", "Pirâmide". Não é defeito do arquivo, é o desenho da fonte. Decisão de marca: manter, ou trocar a fonte dos títulos. Na EB Garamond, por exemplo, o acento vai de 455 a 648 unidades; na Cormorant, de 471 a 730.
 - [ ] **Pontos fortes e de atenção.** São gerados por modelo em `public/fragrance-impressions.js` e trazem maiúscula no meio da frase ("Se Maçã costuma incomodar você…", "quem busca Rosa turca"). Passar as notas para minúscula dentro da frase e revisar os modelos genéricos.

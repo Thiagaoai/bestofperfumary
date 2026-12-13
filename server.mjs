@@ -49,8 +49,8 @@ const textFiles = new Map();
 const siteOrigin = previewHost ? 'https://' + previewHost : null;
 const robots = prepare('User-agent: *\nAllow: /\n', 'text/plain; charset=utf-8');
 const homeHead = {
-  pt:{ title:'Best of Perfumary · Decantes, Dupes e Nichos', description:'Decantes de 1 a 10 ml, perfumes inspirados e frascos de nicho sob encomenda, com pirâmide olfativa e fonte das notas em cada ficha.' },
-  en:{ title:'Best of Perfumary · Decants, Dupes & Niche', description:'Decants from 1 to 10 ml, inspired fragrances and niche bottles by special order, with the scent pyramid and note sources on every page.' },
+  pt:{ title:'Best of Perfumary · Decantes, Dupes e Nichos', description:'Decantes, perfumes inspirados e perfumaria de nicho. Descubra sua próxima assinatura olfativa na Best of Perfumary.' },
+  en:{ title:'Best of Perfumary · Decants, Dupes & Niche', description:'Decants, inspired fragrances and niche perfumery. Discover your next scent signature at Best of Perfumary.' },
 };
 const heroPreloads = [
   '<link rel="preload" as="image" href="/assets/hero-mobile.webp" media="(width <= 480px)">',
@@ -59,13 +59,10 @@ const heroPreloads = [
 
 const attr = value => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// ponytail: name, brand and reference only, all from the catalog; the store copy is pending (PENDENCIAS.md).
 function productDescription(p, lang) {
-  const en = lang === 'en';
-  const offer = p.category === 'decantes' ? (en ? 'Decant in 1, 2, 5 and 10 ml and travel size.' : 'Decante de 1, 2, 5 e 10 ml e Travel size.')
-    : p.orderOnly ? (en ? 'Full bottle by special order.' : 'Frasco sob encomenda.') : (en ? 'Full bottle.' : 'Frasco inteiro.');
-  const inspired = p.reference ? (en ? ` Inspired by ${p.reference}.` : ` Inspirado em ${p.reference}.`) : '';
-  const notes = p.profile ? (en ? ' Scent pyramid, accords and note source on the page.' : ' Pirâmide olfativa, acordes e fonte das notas na ficha.') : '';
-  return `${p.name}, ${p.brand}.${inspired} ${offer}${notes}`;
+  const inspired = p.reference ? (lang === 'en' ? ` Inspired by ${p.reference}.` : ` Inspirado em ${p.reference}.`) : '';
+  return `${p.name}, ${p.brand}.${inspired}`;
 }
 
 // Title, description and status the server sends before JavaScript runs: crawlers and link previews (WhatsApp) read these.
