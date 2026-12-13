@@ -369,6 +369,10 @@ function renderStripeReturn(page) {
         failed:tr('O Pix de teste não foi concluído. Sua sacola continua salva.','The test Pix payment did not go through. Your bag is still saved.'),
       };
       status.textContent=Object.hasOwn(messages,value)?messages[value]:unknown;
+      if (value==='paid') {
+        cart=[];stripeAttempt=null;updateCart();
+        try { sessionStorage.removeItem('bop-stripe-test-attempt'); } catch {}
+      }
     }).catch(()=>{status.textContent=unknown;});
 }
 
