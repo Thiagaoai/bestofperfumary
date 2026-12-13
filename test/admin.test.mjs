@@ -167,6 +167,9 @@ test('admin edits reach the store', async t => {
   const stale = await send('PUT', aventusPath, { ...original, name: 'Edição antiga' });
   assert.equal(stale.status, 409);
   assert.deepEqual(await stale.json(), { error: 'Outra pessoa alterou este produto. Recarregue para ver a versão atual.' });
+  const duplicate = await send('POST', productsPath, { ...original, name: 'Cópia' });
+  assert.equal(duplicate.status, 409);
+  assert.deepEqual(await duplicate.json(), { error: 'Já existe um produto com este identificador.' });
 
   const store = openStore(storeFile);
   t.after(() => store.close());

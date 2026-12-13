@@ -208,9 +208,7 @@ export function createAdmin({ store, secure, json, readJsonBody, readBody, uploa
       return json(res, status, save(input));
     } catch (error) {
       if (error instanceof ValidationError) return json(res, 400, { error: error.message, field: error.field });
-      if (error instanceof ConflictError) {
-        return json(res, 409, { error: 'Outra pessoa alterou este produto. Recarregue para ver a versão atual.' });
-      }
+      if (error instanceof ConflictError) return json(res, 409, { error: error.message });
       throw error;
     }
   }
