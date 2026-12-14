@@ -29,10 +29,16 @@ read -rs P; printf '%s\n' "$P" | docker compose exec -T store node scripts/admin
 unset P
 ```
 
-No **Open Terminal** do serviço `store` no Dokploy, o terminal abre dentro do contêiner, na pasta `/` e com `sh`. Esse shell não aceita `read -s`, e o script fica em `/app`, então use:
+No **Open Terminal** do serviço `store` no Dokploy, o terminal abre dentro do contêiner, na pasta `/` e com `sh`. Esse shell não aceita `read -s`, e o script fica em `/app`. Faça em dois passos. Primeiro, digite a senha quando aparecer `Senha:` e confira a quantidade de caracteres. Se aparecer 0, o Enter da colagem foi lido como senha: rode de novo.
 
 ```sh
-stty -echo; IFS= read -r P; stty echo; printf '%s\n' "$P" | node /app/scripts/admin-user.mjs <email>; unset P
+stty -echo; printf 'Senha: '; IFS= read -r P; stty echo; echo; echo "${#P} caracteres"
+```
+
+Com 15 a 128 caracteres, grave o usuário:
+
+```sh
+printf '%s\n' "$P" | node /app/scripts/admin-user.mjs <email>; unset P
 ```
 
 Para fazer o backup, substitua `<data>` pela data da cópia e escolha um nome novo. Copie o arquivo SQLite e a pasta de fotos para fora do contêiner e guarde os dois fora do servidor.
