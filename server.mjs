@@ -309,6 +309,10 @@ const server = createServer({
     if (pathname === '/health' && (req.method === 'GET' || req.method === 'HEAD')) {
       return json(res,200,{status:'ok'});
     }
+    if (previewHost && req.headers.host === 'www.' + previewHost) {
+      res.writeHead(301, {Location: 'https://' + previewHost + req.url});
+      return res.end();
+    }
     if (deployed && previewHost && req.headers.host !== previewHost) {
       return json(res,421,{error:'Use o endereço configurado da loja.'});
     }

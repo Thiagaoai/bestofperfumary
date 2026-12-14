@@ -276,3 +276,14 @@ test('Stripe HTTP routes are local, bounded and private',async t=>{
   }
   await assert.rejects(stat(database),{code:'ENOENT'});
 });
+
+test('www redirects to the configured store host', async t => {
+  const { origin } = await start(t, true);
+  const response = await new Promise((resolve, reject) => {
+    const req = request(origin + '/perfume/aventus?lang=en', { headers: { Host: 'www.preview.example.test' } }, resolve);
+    req.on('error', reject); req.end();
+  });
+  response.resume();
+  assert.equal(response.statusCode, 301);
+  assert.equal(response.headers.location, 'https://preview.example.test/perfume/aventus?lang=en');
+});
