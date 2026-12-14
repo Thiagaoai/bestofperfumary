@@ -29,6 +29,12 @@ read -rs P; printf '%s\n' "$P" | docker compose exec -T store node scripts/admin
 unset P
 ```
 
+No **Open Terminal** do serviço `store` no Dokploy, o terminal já abre dentro do contêiner, com `sh`. Esse shell não aceita `read -s`, então use:
+
+```sh
+stty -echo; IFS= read -r P; stty echo; printf '%s\n' "$P" | node scripts/admin-user.mjs <email>; unset P
+```
+
 Para fazer o backup, substitua `<data>` pela data da cópia e escolha um nome novo. Copie o arquivo SQLite e a pasta de fotos para fora do contêiner e guarde os dois fora do servidor.
 
 ```sh
