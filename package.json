@@ -9,6 +9,8 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.mjs",
     "orders": "node --disable-warning=ExperimentalWarning data/orders.mjs",
+    "admin:user": "node --disable-warning=ExperimentalWarning scripts/admin-user.mjs",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup-store.mjs",
     "test": "node --test",
     "audit:browser": "node scripts/browser-audit.mjs",
     "audit:responsive": "node scripts/responsive-audit.cjs"

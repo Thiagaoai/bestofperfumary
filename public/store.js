@@ -2,17 +2,13 @@ import { translate, translateFamily } from './i18n.js';
 import { createScentGuide, scentPath } from './scent-guide.js';
 import { createImpressions } from './fragrance-impressions.js';
 import { clearShopStorage, policyMarkup, policyTitle } from './store-policies.js';
+import { collection, productTitle } from './collections.js';
 
 const main = document.querySelector('main');
 const drawer = document.querySelector('#drawer');
 const searchDialog = document.querySelector('#search-dialog');
 const videoDialog = document.querySelector('#video-dialog');
 const toast = document.querySelector('#toast');
-const collection = {
-  decantes: { title:'Decantes', short:'1 a 10 ml e Travel size', description:'Experimente perfumes de grife, árabes, de nicho e outros importados, além da seleção Yusuf Bhai, em 1, 2, 5 ou 10 ml e Travel size.' },
-  dupes: { title:'Dupes', short:'Inspirações e perfumaria árabe', description:'Explore as interpretações da Yusuf Bhai, os perfumes brasileiros da Thera e a seleção árabe em frasco.' },
-  nichos: { title:'Nichos', short:'Frascos sob encomenda', description:'Perfumaria de nicho das nossas casas selecionadas e da votação da Fragrantica. Todos os frascos são sob encomenda.' },
-};
 const dupeSections = ['Yusuf Bhai','Árabes','Brasil'];
 const axes = [
   ['woody','Amadeirado'], ['amber','Ambarado'], ['floral','Floral'], ['spice','Especiado'],
@@ -57,7 +53,8 @@ function art(p) {
 }
 function card(p) {
   const detail = href(p);
-  const subtitle = p.family ? family(p.family) : p.reference ? tr('Inspirado em ','Inspired by ') + p.reference : t(collection[p.category].short);
+  const subtitle = p.family ? family(p.family) : p.reference ? tr('Inspirado em ','Inspired by ') + p.reference : t(p.group);
+  const available = p.variants.some(v=>!v.soldOut);
   return `<article class="card">
     <a class="card-image-link" href="${detail}" data-route aria-label="${tr('Ver ','View ')}${html(p.name)}">${art(p)}</a>
     <div class="card-body">
@@ -67,7 +64,7 @@ function card(p) {
       ${p.orderOnly ? `<span class="order-badge">${t('Sob encomenda')}</span>` : ''}
       <div class="card-bottom">
         <a href="${detail}" data-route>${t('Ver fragrância')} <span aria-hidden="true">↗</span></a>
-        <button type="button" class="small-add" data-add="${html(p.id)}" aria-label="${tr('Adicionar ','Add ')}${html(p.name)}${tr(' à sacola',' to bag')}">+</button>
+        ${available ? `<button type="button" class="small-add" data-add="${html(p.id)}" aria-label="${tr('Adicionar ','Add ')}${html(p.name)}${tr(' à sacola',' to bag')}">+</button>` : ''}
       </div>
     </div>
   </article>`;
@@ -78,12 +75,11 @@ function home() {
   return `<section class="hero" aria-labelledby="hero-title">
     <picture><source media="(max-width: 480px)" srcset="/assets/hero-mobile.webp"><img class="hero-image" src="/assets/hero.webp" alt="" fetchpriority="high" width="1600" height="900"></picture>
     <div class="wrap hero-content">
-      <p class="kicker">Haute Parfumerie</p>
-      <h1 id="hero-title">${t('Encontre sua')}<br><em>${t('assinatura.')}</em></h1>
-      <p>${t('Decantes para descobrir, interpretações para explorar e perfumes de nicho para guardar na memória.')}</p>
+      <h1 id="hero-title">${t('Perfume se escolhe')}<br><em>${t('na pele.')}</em></h1>
+      <p>${t('Leve o decante, use por alguns dias e guarde o frasco para o perfume que não sair da sua cabeça.')}</p>
       <div class="actions">
         <a class="button gold" href="/decantes" data-route>${t('Explorar decantes')} <span aria-hidden="true">↗</span></a>
-        <button class="button" type="button" data-video><span class="play-icon" aria-hidden="true">▶</span> ${t('Ver o filme Promise')}</button>
+        <button class="button" type="button" data-video><span class="play-icon" aria-hidden="true">▶</span> ${t('Ver o filme YB Promise')}</button>
       </div>
     </div>
   </section>
@@ -91,20 +87,19 @@ function home() {
     ${Object.entries(collection).map(([key,c])=>`<a class="collection-link" data-route href="/${key}"><span class="collection-name">${t(c.title)}</span><small>${t(c.short)}</small><span class="arrow" aria-hidden="true">↗</span></a>`).join('')}
   </nav></div>
   <section class="wrap scent-entry" aria-labelledby="scent-entry-title">
-    <div><p class="kicker">${tr('Descoberta olfativa','Scent discovery')}</p><h2 id="scent-entry-title">${tr('O que combina com você?','What suits you?')}</h2></div>
+    <div><h2 id="scent-entry-title">${tr('Qual perfume <em>testar</em> primeiro?','Which fragrance should you <em>try</em> first?')}</h2></div>
     <a href="${scentPath}" class="button gold" data-route>${tr('Fazer o teste olfativo','Take the scent quiz')} <span aria-hidden="true">↗</span></a>
   </section>
   <section class="wrap section">
-    <div class="section-heading"><div><p class="kicker">${t('Seleção da casa')}</p><h2>${t('Para começar')}</h2></div><a class="inline-link" data-route href="/decantes">${t('Ver decantes')}</a></div>
+    <div class="section-heading"><div><h2>${tr('Perfumes que valem a <em>prova</em>','Fragrances worth <em>trying</em>')}</h2></div><a class="inline-link" data-route href="/decantes">${t('Ver a coleção de decantes')}</a></div>
     <div class="product-grid featured-grid">${shortlist.map(card).join('')}</div>
   </section>
   <section class="wrap film-section" aria-labelledby="film-title">
     <button type="button" class="film-cover" data-video aria-label="${tr('Reproduzir o filme YB Promise, 20 segundos','Play the 20-second YB Promise film')}"><span class="play-icon" aria-hidden="true">▶</span></button>
-    <div class="film-copy"><p class="kicker">${t('Yusuf Bhai · Em foco')}</p>
-      <h2 id="film-title">YB <em>Promise</em></h2>
-      <p>${t('Maçã e pimenta-rosa abrem caminho para duas rosas. Patchouli, lábdano e cipriol dão profundidade ao fundo.')}</p>
+    <div class="film-copy"><h2 id="film-title">YB <em>Promise</em></h2>
+      <p>${t('Não espere um floral leve. A saída corta com maçã, pimenta-rosa e alecrim; depois, duas rosas e cravo assentam sobre patchouli, lábdano e cipriol.')}</p>
       <ul class="feature-tags"><li>${t('Amadeirado')}</li><li>${t('Floral')}</li><li>${t('Ambarado')}</li></ul>
-      <div class="actions"><a class="button gold" href="/perfume/yb-promise" data-route>${t('Ver a ficha olfativa')}</a></div>
+      <div class="actions"><a class="button gold" href="/perfume/yb-promise" data-route>${t('Conhecer YB Promise')}</a></div>
     </div>
   </section>`;
 }
@@ -125,7 +120,7 @@ function catalog(category) {
   const groups=['Todos',...new Set([...(grouped?dupeSections:[]),...entries.map(p=>p.group)])];
   const brandEntries=grouped ? entries.filter(p=>matchesCollection(p,filters.group)) : entries;
   return `<section class="catalog-banner"><div class="wrap">
-    <p class="kicker">Best of Perfumary</p><h1>${t(c.title)}</h1><p>${t(c.description)}</p>
+    <h1>${t(c.title)}</h1><p>${t(c.description)}</p>
   </div></section>
   <section class="wrap catalog-content" aria-label="${tr('Catálogo de ','Browse ')}${t(c.title)}">
     <div class="catalog-tools">
@@ -140,7 +135,7 @@ function catalog(category) {
         <option value="brand" ${filters.sort==='brand'?'selected':''}>${t('Marca A–Z')}</option>
       </select>
     </div>
-    <p id="catalog-count" class="catalog-description" role="status"></p>
+    <div role="status"><h2 id="catalog-count" class="catalog-description"></h2></div>
     <div id="catalog-grid" class="${grouped?'catalog-shelves':'product-grid'}"></div>
   </section>`;
 }
@@ -187,11 +182,11 @@ function radar(profile,title=t('Roda olfativa')) {
 function profileMarkup(p) {
   const d=p.profile;
   const compare=`<a class="button" href="${scentPath}/${html(p.id)}" data-route>${tr('Combina comigo?','Does it suit me?')} <span aria-hidden="true">↗</span></a>`;
-  if(!d) return `<section class="wrap profile-section"><p class="kicker">${t('Ficha olfativa')}</p><h2>${t('Notas em verificação')}</h2>
+  if(!d) return `<section class="wrap profile-section"><h2>${t('Notas em verificação')}</h2>
     <p>${p.family ? tr('Perfil preliminar da curadoria · ','Preliminary scent profile · ')+html(family(p.family))+'. ' : ''}${t('A pirâmide e os gráficos aparecem após a revisão das notas desta fragrância.')}</p>${compare}</section>`;
   const order=[['top','Saída'],['heart','Coração'],['base','Fundo']];
   const sorted=[...axes].sort((a,b)=>(d.strengths?.[b[0]]??0)-(d.strengths?.[a[0]]??0));
-  return `<section class="wrap profile-section" id="perfil"><p class="kicker">${t('Ficha olfativa')}</p><h2>${t('Por dentro da fragrância')}</h2>
+  return `<section class="wrap profile-section" id="perfil"><h2>${t('Por dentro da fragrância')}</h2>
     <p>${t('As camadas da fragrância e a intensidade percebida de seus acordes.')}</p>
     ${d.referenceName?`<aside class="profile-reference"><strong>${t('Perfil da fragrância de referência')}</strong>
       <p>${html(d.referenceName)} · ${t('Este perfil descreve o perfume de referência da inspiração.')}</p></aside>`:''}
@@ -209,6 +204,7 @@ function profileMarkup(p) {
 }
 function product(p) {
   const c=collection[p.category];
+  const available=p.variants.find(v=>!v.soldOut);
   return `<div class="wrap"><div class="breadcrumb"><a href="/" data-route>${t('Início')}</a> / <a href="/${p.category}" data-route>${t(c.title)}</a> / ${html(p.name)}</div>
     <section class="product-top">
       ${art(p)}
@@ -220,9 +216,13 @@ function product(p) {
         ${p.communityPosition ? `<p>#${p.communityPosition} · ${tr('votação de nicho de 2025','2025 niche community vote')}</p>` : ''}
         ${p.category==='decantes' ? `<p class="availability">${tr('O decante é uma amostra em atomizador separado.','A decant is a sample in a separate atomizer.')}</p>` : ''}
         ${p.orderOnly ? `<p class="order-note"><span class="order-badge">${t('Sob encomenda')}</span> ${t('Confirme preço e prazo ao enviar a solicitação.')}</p>` : ''}
-        <p class="price" id="variant-price">${price(p.variants[0].priceCents)}</p>
-        <fieldset><legend>${t('Formato')}</legend>${p.variants.map((v,i)=>`<label class="variant-control"><input type="radio" name="variant" value="${html(v.id)}" ${i ? '' : 'checked'}>${html(t(v.label))}</label>`).join('')}</fieldset>
-        <div class="actions"><button class="button gold" type="button" data-add="${html(p.id)}" data-detail>${t('Adicionar à sacola')}</button>${p.video?`<button type="button" class="button" data-video="${html(p.id)}">${t('Ver o filme')}</button>`:''}
+        <p class="price" id="variant-price">${available ? price(available.priceCents) : t('Esgotado')}</p>
+        <fieldset><legend>${t('Formato')}</legend>${p.variants.map(v=>{
+          const state=v.soldOut ? 'disabled' : v===available ? 'checked' : '';
+          const label=t(v.label)+(v.soldOut ? ' · '+t('Esgotado') : '');
+          return `<label class="variant-control"><input type="radio" name="variant" value="${html(v.id)}" ${state}>${html(label)}</label>`;
+        }).join('')}</fieldset>
+        <div class="actions"><button class="button gold" type="button" data-add="${html(p.id)}" data-detail ${available ? '' : 'disabled'}>${t('Adicionar à sacola')}</button>${p.video?`<button type="button" class="button" data-video="${html(p.id)}">${t('Ver o filme')}</button>`:''}
         ${p.counterpartId?`<a class="button" href="/perfume/${html(p.counterpartId)}" data-route>${p.category==='decantes' ? t(p.group==='Nicho'?'Ver frasco sob encomenda':'Ver frasco') : t('Ver decantes')}</a>`:''}</div>
         <p class="source-line"><a href="${html(p.source.url)}" target="_blank" rel="noopener noreferrer">${html(t(p.source.name))} ↗</a>
         ${p.imageSource ? ` · <a href="${html(p.imageSource)}" target="_blank" rel="noopener noreferrer">${tr('Fonte da foto','Photo source')} ↗</a>` : ''}</p>
@@ -251,7 +251,7 @@ function localizeHeader() {
   document.querySelectorAll('[data-i18n-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nLabel)));
   document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===lang)));
   const banner=document.querySelector('.preview-banner');
-  if (banner) banner.textContent=stripeTest?tr('Stripe em modo teste · sem cobrança real','Stripe test mode · no real charges'):t('Prévia da loja · pedidos de demonstração');
+  if (banner) banner.textContent=banner.dataset.mode==='stripe'?tr('Stripe em modo teste · sem cobrança real','Stripe test mode · no real charges'):t('Prévia da loja · pedidos de demonstração');
   updateThemeControl();
 }
 function setLanguage(next) {
@@ -284,7 +284,7 @@ function render() {
   const isScentGuide=section==='perfil-olfativo';
   const infoTitle=policyTitle(section,lang);
   const checkoutPage = stripeTest && section==='checkout';
-  const pageTitle=p?.name??(category?t(collection[category].title):isScentGuide?tr('Perfil olfativo','Scent profile'):infoTitle);
+  const pageTitle=p?productTitle(p,lang):(category?t(collection[category].title):isScentGuide?tr('Perfil olfativo','Scent profile'):section==='perfume'?t('Fragrância não encontrada'):infoTitle);
   document.title = pageTitle ? pageTitle+' · Best of Perfumary' : tr('Best of Perfumary · Decantes, Dupes e Nichos','Best of Perfumary · Decants, Dupes & Niche');
   if (checkoutPage) renderStripeReturn(id);
   else if (p) main.innerHTML=product(p);
@@ -330,8 +330,8 @@ function updateCart() {
 function add(id, variant) {
   if (submitting) return;
   const p=productMap.get(id);
-  const v=p?.variants.find(v=>v.id===variant)??p?.variants[0];
-  if (!v) return;
+  const v=p?.variants.find(v=>v.id===variant)??p?.variants.find(v=>!v.soldOut);
+  if (!v || v.soldOut) return;
   const line=cart.find(l=>l.id===id && l.variant===v.id);
   if(line?.quantity===10) {flash(t('Limite de 10 unidades por formato.'));return;}
   if(line) line.quantity++;
@@ -366,13 +366,20 @@ function renderStripeReturn(page) {
         paid:tr('A Stripe confirmou o pagamento de teste. Nenhum valor real foi cobrado.','Stripe confirmed the test payment. No real funds were charged.'),
         pending:tr('Aguardando a confirmação da Stripe. Você pode verificar novamente.','Waiting for Stripe confirmation. You can check again.'),
         expired:tr('A sessão de teste expirou.','The test session expired.'),
+        failed:tr('O Pix de teste não foi concluído. Sua sacola continua salva.','The test Pix payment did not go through. Your bag is still saved.'),
       };
       status.textContent=Object.hasOwn(messages,value)?messages[value]:unknown;
+      if (value==='paid') {
+        cart=[];stripeAttempt=null;updateCart();
+        try { sessionStorage.removeItem('bop-stripe-test-attempt'); } catch {}
+      }
     }).catch(()=>{status.textContent=unknown;});
 }
 
+// Same rule as the server: priced, at least R$ 1, not made to order, not sold out.
 function stripeCartPrice(line) {
-  return stripeTest?.[line.id]?.[line.variant];
+  const p=productMap.get(line.id), v=p?.variants.find(v=>v.id===line.variant);
+  return stripeTest && v && !p.orderOnly && !v.soldOut && v.priceCents>=100 ? v.priceCents : undefined;
 }
 
 async function startStripeTest(button) {
@@ -395,7 +402,7 @@ async function startStripeTest(button) {
     const result=await response.json();
     if (response.ok) {
       const url=new URL(result.url);
-      if(url.origin!=='https://checkout.stripe.com' || !url.pathname.startsWith('/c/pay/cs_test_')) throw Error();
+      if(url.origin!=='https://checkout.stripe.com' || !/^\/[a-z]\/pay\/cs_test_/.test(url.pathname)) throw Error();
       location.assign(url.href);
       return;
     }
@@ -436,7 +443,7 @@ function renderCart(contact={}) {
     ${preview ? `<button class="button gold" type="button" data-demo-order>${t('Simular pedido')}</button>` :
       stripeTest ? `<p class="cart-message">${testEligible
         ? tr('Total fictício em BRL: ','Fictitious total in BRL: ')+price(testSubtotal)+'. '+tr('Use apenas dados fictícios na Stripe.','Use only fictitious information on Stripe.')
-        : tr('Para este teste, use apenas decantes Promise da Yusuf Bhai de 1 ou 2 ml.','For this test, use only Yusuf Bhai Promise decants in 1 or 2 ml.')}</p>
+        : tr('Para pagar na Stripe, todos os itens precisam ter preço e estar disponíveis. Frascos sob encomenda ficam de fora.','To pay with Stripe, every item needs a price and must be available. Made-to-order bottles are not included.')}</p>
       ${testEligible?`<button class="button gold" type="button" data-stripe-test>${tr('Pagar em modo teste na Stripe','Pay in Stripe test mode')}</button><p class="muted" data-stripe-status role="status"></p>`:''}` :
       `<form class="order-form" id="order-form">
       <label>${t('Nome')} <input class="field" name="name" autocomplete="name" value="${html(contact.name)}" required minlength="2" maxlength="100"></label>
@@ -602,16 +609,10 @@ try {
   const response=await fetch('/api/catalog');
   if(!response.ok)throw Error('catálogo');
   ({products,sources,preview=false,stripeTest}=await response.json());
-  if (preview || stripeTest) {
-    const banner=document.createElement('div');
-    banner.className='preview-banner';
-    banner.textContent=stripeTest?tr('Stripe em modo teste · sem cobrança real','Stripe test mode · no real charges'):t('Prévia da loja · pedidos de demonstração');
-    document.querySelector('.header').after(banner);
-  }
   productMap=new Map(products.map(p=>[p.id,p]));
   try {
     const saved=JSON.parse(localStorage.getItem('bop-cart-v1')??'[]');
-    if(Array.isArray(saved)) cart=saved.filter(l=>productMap.get(l?.id)?.variants.some(v=>v.id===l.variant)&&Number.isInteger(l.quantity)&&l.quantity>0&&l.quantity<=10).slice(0,45);
+    if(Array.isArray(saved)) cart=saved.filter(l=>productMap.get(l?.id)?.variants.some(v=>v.id===l.variant&&!v.soldOut)&&Number.isInteger(l.quantity)&&l.quantity>0&&l.quantity<=10).slice(0,45);
   } catch {}
   routeKey=location.pathname;localizeHeader();updateCart();
   render();

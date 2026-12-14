@@ -85,7 +85,7 @@ export function policyMarkup(page,{lang,preview,stripeTest}) {
       para('O vendedor responsável, os destinos atendidos, os custos, os prazos e o atendimento serão apresentados antes da abertura de compras. As condições de venda devem respeitar os direitos obrigatórios do consumidor.','The responsible seller, available destinations, costs, lead times and support details will be shown before purchases open. Sale terms must respect mandatory consumer rights.');
   }
 
-  return '<section class="catalog-banner"><div class="wrap"><p class="kicker">Best of Perfumary</p><h1>'+
+  return '<section class="catalog-banner"><div class="wrap"><h1>'+
     words[lang]+'</h1><p>'+tr(...words.intro)+'</p></div></section><div class="wrap policy-page"><div class="policy-content">'+
     content+'</div><nav class="policy-nav" aria-label="'+tr('Informações da loja','Store information')+'">'+
     Object.entries(labels).filter(([id])=>id!==page).map(([id,label])=>'<a class="inline-link" data-route href="/'+id+'">'+tr(...label)+'</a>').join('')+

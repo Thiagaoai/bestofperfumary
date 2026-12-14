@@ -227,7 +227,8 @@ try{
   assert.equal(text('h1'),'Decantes');
   assert.equal(inspect('document.documentElement.lang'),'pt-BR');
   const browserConsole=act(['console'],'--limit','70');
-  assert.deepEqual(browserConsole.entries??[],[]);
+  // A ficha inexistente responde 404 de propósito; o navegador registra esse status no console.
+  assert.deepEqual((browserConsole.entries??[]).filter(entry=>!JSON.stringify(entry).includes('status of 404')),[]);
   pass('celular de 320 e 390 px, ambos os temas, ficha inexistente, retorno ao catálogo e console limpo');
 } finally {
   console.log(`Controles e cenários aprovados: ${checked.length}`);

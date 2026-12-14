@@ -182,22 +182,21 @@ export function createScentGuide({ products, t, tr, html, art, href, main, rende
     const target=products().find(product=>product.id===targetId);
     const comparison=products().find(product=>product.id===comparisonId && product.id!==targetId);
     const suggested=result?getSuggestions():[];
-    return '<section class="catalog-banner"><div class="wrap"><p class="kicker">Best of Perfumary</p><h1>'+
+    return '<section class="catalog-banner"><div class="wrap"><h1>'+
       tr('Perfil olfativo','Scent profile')+'</h1><p>'+tr('Descubra o que combina com você e compare seu perfil com as notas dos perfumes da loja.',
         'Discover what suits you and compare your profile with fragrance notes from our collection.')+'</p></div></section>'+
       '<div class="wrap scent-page">'+
-      (target?'<section class="scent-panel"><p class="kicker">'+tr('Em comparação','Selected for comparison')+'</p><h2>'+html(target.name)+'</h2>'+
+      (target?'<section class="scent-panel"><h2>'+html(target.name)+'</h2>'+
         (result?scoreMarkup(target):'<p class="muted">'+tr('Responda ao teste para descobrir como este perfume se encaixa no seu perfil.',
           'Take the quiz to see how this fragrance fits your profile.')+'</p>')+miniPyramid(target)+'</section>':'')+
-      (!result?quiz():'<section class="scent-panel scent-profile"><div><p class="kicker">'+tr('Seu perfil','Your profile')+
-        '</p><h2 id="scent-result-title" tabindex="-1">'+t(axisLabels[result.liked])+'</h2><p class="muted">'+
+      (!result?quiz():'<section class="scent-panel scent-profile"><div><h2 id="scent-result-title" tabindex="-1">'+t(axisLabels[result.liked])+'</h2><p class="muted">'+
         tr('O mapa indica a direção das suas respostas. A afinidade usa os acordes e a intensidade editorial do catálogo.',
           'The map illustrates your choices. Matches use the accords and editorial intensity from our collection.')+
         '</p><button class="button" type="button" data-scent-restart>'+tr('Refazer o teste','Retake the quiz')+
         '</button></div>'+preferenceWheel()+'</section>'+
         '<section><h2>'+tr('Perfumes para experimentar','Fragrances to try')+'</h2>'+(suggested.length?matchesMarkup(suggested):
         '<p class="muted">'+tr('Ainda não há perfis suficientes nesta coleção.','This collection does not yet have enough profiles.')+'</p>')+'</section>'+
-        '<section class="scent-panel"><p class="kicker">'+tr('Consultor olfativo','Scent guide')+'</p><h2>'+tr('Busque pelo nome ou por uma nota','Search by name or note')+
+        '<section class="scent-panel"><h2>'+tr('Busque pelo nome ou por uma nota','Search by name or note')+
         '</h2><p class="muted">'+tr('Prévia sem cadastro. Até 10 consultas neste navegador.','No-sign-up preview. Up to 10 searches in this browser.')+
         '</p><p class="scent-quota" id="scent-quota">'+remaining+' / '+limit+' '+tr('consultas restantes','searches left')+'</p>'+
         '<form id="scent-query"><label for="scent-question">'+tr('Qual perfume ou nota você quer pesquisar?','What fragrance or note would you like to explore?')+

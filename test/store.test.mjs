@@ -1,38 +1,14 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { once } from 'node:events';
+import { execFile } from 'node:child_process';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { promisify } from 'node:util';
+import { openStore } from '../data/store-db.mjs';
 import { translate, translateFamily } from '../public/i18n.js';
 import { fragranceImpressions } from '../public/fragrance-impressions.js';
-
-async function start(t, preview, stripeMode = 'off') {
-  const directory=await mkdtemp(join(tmpdir(),'bop-test-'));
-  const database=join(directory,'orders.sqlite');
-  const child=spawn(process.execPath,['--disable-warning=ExperimentalWarning','server.mjs'],{
-    env:{...process.env,PORT:'0',BOP_PREVIEW:preview?'1':'0',BOP_PREVIEW_HOST:'preview.example.test',BOP_DB_FILE:database,
-      BOP_STRIPE_MODE:stripeMode,BOP_STRIPE_KEY:'sk_test_fixture',BOP_STRIPE_WEBHOOK_SECRET:'whsec_fixture',
-      BOP_STRIPE_DB_FILE:join(directory,'stripe-test.sqlite') },
-    stdio:['ignore','pipe','inherit'],
-  });
-  const exited=once(child,'exit');
-  t.after(async()=>{
-    child.kill();
-    await exited;
-    await rm(directory,{recursive:true,force:true});
-  });
-  const [started]=await Promise.race([
-    once(child.stdout,'data'),
-    exited.then(()=>{throw Error('Store server exited before startup.');}),
-  ]);
-  const origin=started.toString().match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-  assert.ok(origin);
-  const get=(route, options)=>fetch(origin+route,options);
-  return {get,origin,database};
-}
+import { start } from './helpers.mjs';
 
 test('catalog, every product route, media, translations and preview separation', async t=>{
   const {get,database}=await start(t,true,'test');
@@ -148,6 +124,26 @@ test('catalog, every product route, media, translations and preview separation',
   assert.equal(root.headers.get('cross-origin-opener-policy'),'same-origin');
   assert.equal(root.headers.get('strict-transport-security'),null);
   assert.match(await (await get('/privacidade')).text(),/data-preview="true"/);
+  const promise=await (await get('/perfume/yb-promise')).text();
+  assert.match(promise,/<title>YB Promise · Yusuf Bhai · Best of Perfumary<\/title>/);
+  assert.match(promise,/<meta name="description" content="YB Promise, Yusuf Bhai\. Inspirado em Promise · Frédéric Malle\./);
+  assert.match(promise,/<meta property="og:image" content="https:\/\/preview\.example\.test\/assets\/yb\.png">/);
+  assert.match(promise,/<link rel="canonical" href="https:\/\/preview\.example\.test\/perfume\/yb-promise">/);
+  assert.equal(promise.match(/<title>/g).length,1);
+  assert.match(promise,/<\/header>\s*<div class="preview-banner" data-mode="preview">Prévia da loja/);
+  const promiseEn=await (await get('/perfume/decant-yb-promise?lang=en')).text();
+  assert.match(promiseEn,/<html lang="en" data-preview="true">/);
+  assert.match(promiseEn,/<title>YB Promise decant · Yusuf Bhai · Best of Perfumary<\/title>/);
+  assert.match(promiseEn,/href="https:\/\/preview\.example\.test\/perfume\/decant-yb-promise\?lang=en"/);
+  assert.match(await (await get('/decantes')).text(),/<title>Decantes · Best of Perfumary<\/title>/);
+  for(const route of ['/perfume/nao-existe','/perfil-olfativo/nao-existe']){
+    const missing=await get(route);
+    assert.equal(missing.status,404,route);
+    assert.doesNotMatch(await missing.text(),/rel="canonical"/,route);
+  }
+  const robotsTxt=await get('/robots.txt');
+  assert.equal(robotsTxt.status,200);
+  assert.match(await robotsTxt.text(),/User-agent: \*/);
   assert.match(root.headers.get('permissions-policy'),/microphone=\(\)/);
   assert.match(root.headers.get('content-security-policy'),/object-src 'none'/);
   assert.match(root.headers.get('content-security-policy'),/form-action 'none'/);
@@ -161,8 +157,55 @@ test('catalog, every product route, media, translations and preview separation',
   await assert.rejects(stat(database),{code:'ENOENT'});
 });
 
+test('the store reads products and prices from the catalog database', async t => {
+  const { get, storeFile, uploadDir } = await start(t, true);
+  assert.ok((await stat(uploadDir)).isDirectory());
+  const initialCatalog = await (await get('/api/catalog')).json();
+  assert.equal(initialCatalog.products.find(p => p.id === 'aventus').variants.find(v => v.id === '5').priceCents, null);
+  assert.match(await (await get('/perfume/aventus')).text(), /<title>Decante Aventus · Creed/);
+
+  const store = openStore(storeFile, {});
+  try {
+    store.setVariant('aventus', '5', { priceCents: 8900 }, 'test@example.com');
+    const { products } = await (await get('/api/catalog')).json();
+    assert.equal(products.find(p => p.id === 'aventus').variants.find(v => v.id === '5').priceCents, 8900);
+
+    const product = store.get('aventus');
+    store.update('aventus', { ...product, name: 'Aventus Absolu' }, 'test@example.com');
+  } finally {
+    store.close();
+  }
+
+  const page = await (await get('/perfume/aventus')).text();
+  assert.match(page, /<title>Decante Aventus Absolu · Creed/);
+  assert.match(page, /<meta property="og:title" content="Decante Aventus Absolu · Creed/);
+});
+
+test('backup writes a readable copy of the catalog and refuses an existing destination', async t => {
+  const { storeFile } = await start(t, true);
+  const destination = join(dirname(storeFile), 'copia.sqlite');
+  const run = promisify(execFile);
+  const backup = path => run(process.execPath, [
+    '--disable-warning=ExperimentalWarning', 'scripts/backup-store.mjs', path,
+  ], { env: { ...process.env, BOP_STORE_DB_FILE: storeFile } });
+
+  await backup(destination);
+  const copy = openStore(destination, {});
+  try {
+    assert.equal(copy.catalog().length, 162);
+  } finally {
+    copy.close();
+  }
+
+  const existing = join(dirname(storeFile), 'existente.sqlite');
+  await writeFile(existing, '');
+  await assert.rejects(backup(existing), { code: 1, stderr: /destino já existe/i });
+  assert.equal((await stat(existing)).size, 0);
+});
+
 test('local checkout validates, is idempotent, and leaves order data private',async t=>{
-  const {get,origin,database}=await start(t,false);
+  const {get,origin,database,storeFile}=await start(t,false);
+  assert.doesNotMatch(await (await get('/')).text(),/preview-banner/);
   const form={name:'Teste editorial',email:'qa@example.test',key:'checkout-demo-fixture-a',items:[{id:'aventus',variant:'travel',quantity:2}]};
   const submit=(value,headers={})=>get('/api/requests',{method:'POST',
     headers:{'Content-Type':'application/json',Origin:origin,...headers},body:JSON.stringify(value)});
@@ -183,6 +226,15 @@ test('local checkout validates, is idempotent, and leaves order data private',as
   assert.match(id,/^BOP-[A-F0-9]{12}$/);
   assert.equal((await (await submit(form)).json()).id,id);
   assert.equal((await submit({...form,items:[{...form.items[0],quantity:3}]})).status,409);
+  const store = openStore(storeFile, {});
+  try {
+    store.setVariant('aventus', 'travel', { stock: 0 }, 'test@example.com');
+  } finally {
+    store.close();
+  }
+  const soldOut = await submit({ ...form, key: 'checkout-demo-fixture-b' });
+  assert.equal(soldOut.status, 400);
+  assert.deepEqual(await soldOut.json(), { error: 'Um dos itens ou volumes não está disponível.' });
   assert.equal((await get('/api/requests')).status,404);
   const unexpectedHost=await new Promise((resolve,reject)=>{
     const req=request(origin,{headers:{Host:'example.test'}},res=>{res.resume();resolve(res.statusCode);});
@@ -205,8 +257,9 @@ test('Stripe HTTP routes are local, bounded and private',async t=>{
   const {get,origin,database}=await start(t,false,'test');
   const post=(route,body,headers={})=>get(route,{method:'POST',
     headers:{'Content-Type':'application/json',...headers},body});
-  assert.deepEqual((await (await get('/api/catalog')).json()).stripeTest,{'decant-yb-promise':{'1':1900,'2':2900}});
+  assert.equal((await (await get('/api/catalog')).json()).stripeTest,true);
   assert.equal((await get('/checkout/retorno')).status,200);
+  assert.match(await (await get('/?lang=en')).text(),/data-mode="stripe">Stripe test mode/);
   assert.equal((await get('/checkout/cancelado')).status,200);
   assert.equal((await post('/api/requests','{}',{Origin:origin})).status,403);
   assert.equal((await post('/api/stripe/checkout','{}')).status,403);
@@ -222,4 +275,15 @@ test('Stripe HTTP routes are local, bounded and private',async t=>{
     assert.equal((await get(route)).status,404);
   }
   await assert.rejects(stat(database),{code:'ENOENT'});
+});
+
+test('www redirects to the configured store host', async t => {
+  const { origin } = await start(t, true);
+  const response = await new Promise((resolve, reject) => {
+    const req = request(origin + '/perfume/aventus?lang=en', { headers: { Host: 'www.preview.example.test' } }, resolve);
+    req.on('error', reject); req.end();
+  });
+  response.resume();
+  assert.equal(response.statusCode, 301);
+  assert.equal(response.headers.location, 'https://preview.example.test/perfume/aventus?lang=en');
 });
